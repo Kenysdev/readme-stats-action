@@ -57,20 +57,43 @@ export function samplesFromRepositories(repositories, includeArchived) {
     })));
 }
 /**
- * Lines you added in pull requests, by each file's language. Pull requests to
- * your own (non-fork) repositories are skipped: that code is already counted
- * in their bytes.
+ * Lines you added in pull requests, by each file's language.
+ *
+ * A pull request's files are the whole diff, so each one is weighted by the
+ * share of its commits that are yours and not counted yet. That keeps out work
+ * that is not yours (a "dev into main" pull request carries everyone's
+ * commits) and counts work that travels through several pull requests (a
+ * branch merged in your fork, then upstream) only once. Merge commits are
+ * left out. Pull requests to your own non-fork repositories only mark their
+ * commits as counted: their code is already in the repositories' bytes.
  */
 export function samplesFromPullRequests(pullRequests, login) {
     const self = login.toLowerCase();
-    return pullRequests
-        .filter(({ repository }) => repository.isFork || repository.owner.login.toLowerCase() !== self)
-        .flatMap(({ repository, files }) => files.flatMap(({ path, additions }) => {
-        const language = languageOfPath(path);
-        return language && additions > 0
-            ? [{ repository: repository.nameWithOwner, language, color: null, weight: additions * BYTES_PER_LINE }]
-            : [];
-    }));
+    const counted = new Set();
+    const samples = [];
+    for (const { repository, files, commits } of pullRequests) {
+        const work = commits.filter((commit) => !commit.isMerge);
+        const mine = work.filter((commit) => commit.authors.includes(self));
+        const fresh = mine.filter((commit) => !counted.has(commit.oid));
+        for (const commit of mine)
+            counted.add(commit.oid);
+        const ownRepository = !repository.isFork && repository.owner.toLowerCase() === self;
+        const share = work.length > 0 ? fresh.length / work.length : 0;
+        if (ownRepository || share === 0)
+            continue;
+        for (const { path, additions } of files) {
+            const language = languageOfPath(path);
+            if (!language || additions <= 0)
+                continue;
+            samples.push({
+                repository: repository.nameWithOwner,
+                language,
+                color: null,
+                weight: additions * share * BYTES_PER_LINE,
+            });
+        }
+    }
+    return samples;
 }
 /**
  * Adds the samples up per language and groups them by category. Percentages

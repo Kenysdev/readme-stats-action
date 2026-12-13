@@ -1028,6 +1028,7 @@
     ".vhs": "VHDL",
     ".vht": "VHDL",
     ".vhw": "VHDL",
+    ".vim": "Vim script",
     ".vim9": "Vim9 Script",
     ".vimrc": "Vim script",
     ".viper": "Emacs Lisp",

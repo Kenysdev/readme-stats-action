@@ -1,4 +1,3 @@
-/** Shapes of the GitHub data the action works with. */
 export const STAT_KEYS = [
     "commits",
     "contributions",

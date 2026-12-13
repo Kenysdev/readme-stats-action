@@ -3,7 +3,8 @@
  * profile: rendered by GitHub's own Markdown API (same sanitizer, same image
  * proxy) and styled with GitHub's Markdown CSS, with a light/dark switch.
  */
-import { GitHubError } from "./github.js";
+import { GitHubError } from "./github/client.js";
+import { escapeHtml } from "./html.js";
 const CSS = "https://cdn.jsdelivr.net/npm/github-markdown-css@5";
 /** Renders Markdown with GitHub's API, in the context of a repository (for relative links). */
 export async function renderMarkdown(token, text, context) {
@@ -21,7 +22,6 @@ export async function renderMarkdown(token, text, context) {
         throw new GitHubError(`GitHub could not render the Markdown: ${res.status} ${res.statusText}`);
     return res.text();
 }
-const escape = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 /** A standalone page that frames the rendered README like a GitHub profile. */
 export function previewPage(html, { title }) {
     return `<!doctype html>
@@ -29,7 +29,7 @@ export function previewPage(html, { title }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · preview</title>
+<title>${escapeHtml(title)} · preview</title>
 <link id="theme" rel="stylesheet" href="${CSS}/github-markdown-light.css">
 <style>
   :root { color-scheme: light; --bg: #ffffff; --border: #d1d9e0; --muted: #59636e; --head: #f6f8fa; }
@@ -50,7 +50,7 @@ export function previewPage(html, { title }) {
   <span><button data-theme="light" aria-pressed="true">Light</button> <button data-theme="dark" aria-pressed="false">Dark</button></span>
 </div>
 <div class="box">
-  <header>${escape(title)}</header>
+  <header>${escapeHtml(title)}</header>
   <article class="markdown-body">
 ${html}
   </article>

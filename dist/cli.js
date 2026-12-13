@@ -8,51 +8,37 @@
  *
  *   node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
  *
- * The token comes from GITHUB_TOKEN or GH_TOKEN.
+ * The token comes from --token, GITHUB_TOKEN or GH_TOKEN.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { applyInputs, parseArgs } from "./args.js";
 import { readConfig } from "./config.js";
-import { buildCard } from "./run.js";
-import { updateReadme } from "./readme.js";
+import * as core from "./core.js";
+import { GitHubClient } from "./github/client.js";
 import { previewPage, renderMarkdown } from "./preview.js";
-const LOCAL_FLAGS = ["out", "readme", "html"];
-function parseArgs(args) {
-    const local = {};
-    for (let i = 0; i < args.length; i++) {
-        const flag = args[i] ?? "";
-        if (!flag.startsWith("--"))
-            throw new Error(`Unexpected argument "${flag}"`);
-        const [name = "", inline] = flag.slice(2).split("=", 2);
-        const value = inline ?? args[++i];
-        if (value === undefined)
-            throw new Error(`Missing value for --${name}`);
-        if (LOCAL_FLAGS.includes(name))
-            local[name] = value;
-        else
-            process.env[`INPUT_${name.replace(/-/g, "_").toUpperCase()}`] = value;
-    }
-    return local;
-}
+import { updateReadme } from "./readme.js";
+import { buildCard } from "./run.js";
 try {
-    const flags = parseArgs(process.argv.slice(2));
-    process.env.INPUT_TOKEN ||= process.env.GITHUB_TOKEN || process.env.GH_TOKEN || "";
+    const { local, inputs } = parseArgs(process.argv.slice(2), ["out", "readme", "html"]);
+    applyInputs(inputs);
     const config = readConfig();
-    const { card } = await buildCard(config);
-    const markdown = flags.readme ? updateReadme(await readFile(flags.readme, "utf8"), card).readme : `${card}\n`;
-    if (flags.out) {
-        await writeFile(flags.out, markdown, "utf8");
-        console.log(`Markdown written to ${flags.out}`);
+    const client = new GitHubClient({ token: config.token, onWarning: core.warning });
+    const { card } = await buildCard(config, client);
+    const markdown = local.readme ? updateReadme(await readFile(local.readme, "utf8"), card).readme : `${card}\n`;
+    if (local.out) {
+        await writeFile(local.out, markdown, "utf8");
+        core.info(`Markdown written to ${local.out}`);
     }
-    if (flags.html) {
+    if (local.html) {
         const login = config.username;
         const html = await renderMarkdown(config.token, markdown, `${login}/${login}`);
-        await writeFile(flags.html, previewPage(html, { title: `${login} / README.md` }), "utf8");
-        console.log(`Preview page written to ${flags.html}: open it in your browser.`);
+        await writeFile(local.html, previewPage(html, { title: `${login} / README.md` }), "utf8");
+        core.info(`Preview page written to ${local.html}: open it in your browser.`);
     }
-    if (!flags.out && !flags.html)
-        console.log(markdown);
+    if (!local.out && !local.html)
+        core.info(markdown);
 }
 catch (err) {
-    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    core.error(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;
 }

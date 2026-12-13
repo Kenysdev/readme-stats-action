@@ -9,6 +9,13 @@ import { execFileSync } from "node:child_process";
 import { CommitMode } from "./types.js";
 export const BOT_NAME = "github-actions[bot]";
 export const BOT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com";
+export class GitError extends Error {
+    name = "GitError";
+}
+/** The branch moved on the remote while the action ran: nothing was overwritten. */
+export class PushRejectedError extends GitError {
+    name = "PushRejectedError";
+}
 export function git(args, { cwd } = {}) {
     try {
         return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
@@ -16,27 +23,55 @@ export function git(args, { cwd } = {}) {
     catch (err) {
         const failure = err;
         const detail = (failure.stderr || failure.message || "").toString().trim();
-        throw new Error(`git ${args.join(" ")} failed: ${detail}`);
+        throw new GitError(`git ${args.join(" ")} failed: ${detail}`);
     }
 }
+/**
+ * The checked-out branch. Pull request and tag runs check out a detached
+ * commit, which has no branch to push to.
+ */
 function currentBranch(cwd) {
-    const fromEnv = process.env.GITHUB_REF_TYPE !== "tag" ? process.env.GITHUB_REF_NAME : undefined;
-    const branch = fromEnv || git(["rev-parse", "--abbrev-ref", "HEAD"], { cwd });
-    if (!branch || branch === "HEAD")
-        throw new Error("Cannot commit from a detached HEAD: run the workflow on a branch.");
-    return branch;
+    try {
+        return git(["symbolic-ref", "--quiet", "--short", "HEAD"], { cwd });
+    }
+    catch {
+        throw new GitError("The workflow checked out a detached commit (a pull request or tag run), so there is no branch to push to. " +
+            "Run it on a schedule, on workflow_dispatch or on push.");
+    }
+}
+function push(cwd, args) {
+    try {
+        git(["push", ...args], { cwd });
+    }
+    catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        if (/\[rejected\]|stale info|fetch first|non-fast-forward/i.test(message)) {
+            throw new PushRejectedError("The branch changed while the stats were being built; nothing was overwritten.");
+        }
+        if (/permission|denied|403/i.test(message)) {
+            throw new GitError(`${message}\nGive the workflow write access: "permissions: contents: write".`);
+        }
+        throw err;
+    }
 }
 /** Whether HEAD is a previous stats commit made by this action. */
 export function isOwnStatsCommit({ cwd, file, message }) {
     const [email, subject, parents] = git(["log", "-1", "--format=%ae%n%s%n%P"], { cwd }).split("\n");
     if (email !== BOT_EMAIL || subject !== message)
         return false;
-    // A root commit or a merge is never amended.
-    if (!parents || parents.trim().split(" ").length !== 1)
+    // A root commit (no parent) or a merge (several) is never amended.
+    const parentCount = parents?.trim() ? parents.trim().split(" ").length : 0;
+    if (parentCount !== 1)
         return false;
-    const touched = git(["diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], { cwd }).split("\n").filter(Boolean);
-    return touched.length === 1 && touched[0] === file.replace(/\\/g, "/");
+    const touched = git(["diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], { cwd })
+        .split("\n")
+        .filter(Boolean);
+    return touched.length === 1 && touched[0] === file;
 }
+/**
+ * Commits the README and pushes it.
+ * @throws {PushRejectedError} when the branch moved meanwhile; the next run catches up.
+ */
 export function commitAndPush({ cwd, file, message, mode }) {
     git(["config", "user.name", BOT_NAME], { cwd });
     git(["config", "user.email", BOT_EMAIL], { cwd });
@@ -52,10 +87,10 @@ export function commitAndPush({ cwd, file, message, mode }) {
         const previous = git(["rev-parse", "HEAD"], { cwd });
         git(["commit", "--amend", "--no-edit", "--date=now"], { cwd });
         // The lease makes the push fail instead of overwriting anything pushed meanwhile.
-        git(["push", `--force-with-lease=refs/heads/${branch}:${previous}`, "origin", `HEAD:refs/heads/${branch}`], { cwd });
+        push(cwd, [`--force-with-lease=refs/heads/${branch}:${previous}`, "origin", `HEAD:refs/heads/${branch}`]);
         return "amended";
     }
     git(["commit", "-m", message], { cwd });
-    git(["push", "origin", `HEAD:refs/heads/${branch}`], { cwd });
+    push(cwd, ["origin", `HEAD:refs/heads/${branch}`]);
     return "committed";
 }
