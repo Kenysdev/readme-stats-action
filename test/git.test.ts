@@ -2,12 +2,13 @@
  * Runs the commit/amend logic against real git repositories: a bare "remote"
  * and a shallow clone, like actions/checkout leaves it.
  */
-import { test } from "node:test";
+
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { BOT_EMAIL, commitAndPush, git } from "../src/git.js";
+import { test } from "node:test";
+import { BOT_EMAIL, BOT_NAME, commitAndPush, GitError, git, isOwnStatsCommit, PushRejectedError } from "../src/git.js";
 import { CommitMode } from "../src/types.js";
 
 const MESSAGE = "chore(readme-stats): update stats";
@@ -46,9 +47,6 @@ function run(dir: string, content: string, mode: CommitMode = CommitMode.Amend) 
 test("amend mode keeps one stats commit on top of the history", (t) => {
   const repo = setup();
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
-  const env = process.env.GITHUB_REF_NAME;
-  delete process.env.GITHUB_REF_NAME;
-  t.after(() => { if (env !== undefined) process.env.GITHUB_REF_NAME = env; });
 
   assert.equal(run(repo.fresh(), "v1\n"), "committed");
   assert.equal(run(repo.fresh(), "v2\n"), "amended");
@@ -63,14 +61,17 @@ test("amend mode keeps one stats commit on top of the history", (t) => {
 
   assert.equal(run(repo.fresh(), "v4\n"), "committed");
   assert.equal(run(repo.fresh(), "v5\n"), "amended");
-  assert.deepEqual(repo.log().slice(0, 3), [`${BOT_EMAIL}|${MESSAGE}`, "human@example.com|human change", `${BOT_EMAIL}|${MESSAGE}`]);
+  assert.deepEqual(repo.log().slice(0, 3), [
+    `${BOT_EMAIL}|${MESSAGE}`,
+    "human@example.com|human change",
+    `${BOT_EMAIL}|${MESSAGE}`,
+  ]);
   assert.equal(git(["show", "main:README.md"], { cwd: path.join(repo.root, "remote.git") }), "v5");
 });
 
 test("a stats commit that touched other files is never amended", (t) => {
   const repo = setup();
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
-  delete process.env.GITHUB_REF_NAME;
 
   const dir = repo.fresh();
   writeFileSync(path.join(dir, "other.txt"), "changed by hand\n");
@@ -83,7 +84,6 @@ test("a stats commit that touched other files is never amended", (t) => {
 test("new mode always adds a commit", (t) => {
   const repo = setup();
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
-  delete process.env.GITHUB_REF_NAME;
 
   run(repo.fresh(), "v1\n", CommitMode.New);
   run(repo.fresh(), "v2\n", CommitMode.New);
@@ -93,7 +93,6 @@ test("new mode always adds a commit", (t) => {
 test("the lease stops an amend from overwriting a commit pushed meanwhile", (t) => {
   const repo = setup();
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
-  delete process.env.GITHUB_REF_NAME;
 
   run(repo.fresh(), "v1\n");
   const stale = repo.fresh(); // checked out before the user's push
@@ -102,6 +101,30 @@ test("the lease stops an amend from overwriting a commit pushed meanwhile", (t) 
   git(["commit", "-q", "-am", "meanwhile"], { cwd: repo.seed });
   git(["push", "-q", "origin", "main"], { cwd: repo.seed });
 
-  assert.throws(() => run(stale, "v2\n"), /push/);
+  assert.throws(() => run(stale, "v2\n"), PushRejectedError);
   assert.equal(repo.log()[0], "human@example.com|meanwhile");
+});
+
+test("a detached checkout (pull request or tag run) is refused with a clear message", (t) => {
+  const repo = setup();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+
+  const dir = repo.fresh();
+  git(["checkout", "-q", "--detach"], { cwd: dir });
+  assert.throws(
+    () => run(dir, "v1\n"),
+    (err: unknown) => err instanceof GitError && /detached/.test(err.message),
+  );
+});
+
+test("a root commit is never amended, even when it is a stats commit", (t) => {
+  const dir = mkdtempSync(path.join(tmpdir(), "readme-stats-root-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  git(["init", "-q", "-b", "main", dir]);
+  git(["config", "user.name", BOT_NAME], { cwd: dir });
+  git(["config", "user.email", BOT_EMAIL], { cwd: dir });
+  writeFileSync(path.join(dir, "README.md"), "v0\n");
+  git(["add", "."], { cwd: dir });
+  git(["commit", "-q", "-m", MESSAGE], { cwd: dir });
+  assert.equal(isOwnStatsCommit({ cwd: dir, file: "README.md", message: MESSAGE }), false);
 });
