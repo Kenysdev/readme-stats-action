@@ -1,0 +1,29 @@
+{
+  "name": "readme-stats-action",
+  "version": "1.0.0",
+  "description": "GitHub Action that writes your stats and languages, grouped by category with icons, as a text card in your profile README.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Kenysdev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kenysdev/readme-stats-action.git"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --noEmit",
+    "test": "tsc -p tsconfig.test.json && node --test .build/test/*.test.js",
+    "preview": "node dist/cli.js",
+    "icons": "node scripts/build-icons.ts",
+    "diagnose": "node scripts/diagnose.ts",
+    "extensions": "node scripts/build-extensions.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}
