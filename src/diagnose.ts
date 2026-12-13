@@ -1,7 +1,7 @@
 /**
  * Explains where the numbers come from, to compare tokens or other cards.
  *
- *   GITHUB_TOKEN=<token> npm run diagnose -- <username>
+ *   GITHUB_TOKEN=<token> node dist/diagnose.js <username>    (or: pnpm diagnose <username>)
  *
  * Prints what kind of token it is, the contributions per year (and how the
  * contribution graph total splits), where the pull requests went, which
@@ -107,7 +107,7 @@ async function main(login: string, token: string): Promise<void> {
 const [login] = process.argv.slice(2);
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 if (!login || !token) {
-  core.error("Usage: GITHUB_TOKEN=<token> npm run diagnose -- <username>");
+  core.error("Usage: node dist/diagnose.js <username>, with the token in GITHUB_TOKEN or GH_TOKEN");
   process.exitCode = 1;
 } else {
   await main(login, token).catch((err: unknown) => {

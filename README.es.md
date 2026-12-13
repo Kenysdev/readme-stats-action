@@ -104,7 +104,7 @@ Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie
 - **Contribuí a:** cada repo (`dueño/nombre`) donde hiciste commits, abriste una PR o un issue, o hiciste una revisión.
 - **Lenguajes:** los bytes de tus repos (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus PRs abiertas o mergeadas a repos ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una PR solo cuenta la parte de sus commits que es tuya, y un commit que pasa por varias PRs (tu fork y luego el repo original) cuenta una sola vez; los commits de merge no cuentan. También se excluye lo que GitHub no cuenta (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen commits subidos directo a repos ajenos sin PR.
 
-`npm run diagnose -- <usuario>` muestra todo esto por año, a dónde fueron tus PRs y qué lenguajes aportan, para comparar tokens u otras tarjetas.
+`node dist/diagnose.js <usuario>` muestra todo esto por año, a dónde fueron tus PRs y qué lenguajes aportan, para comparar tokens u otras tarjetas.
 
 ## Íconos
 
@@ -122,24 +122,54 @@ Hay íconos para 125 lenguajes: logos a color de [Devicon](https://devicon.dev) 
 
 ## Vista previa local
 
-```bash
-GITHUB_TOKEN=<token> node dist/cli.js --username <usuario> --readme ../<usuario>/README.md --html preview.html
+Muestra la tarjeta, o tu README completo con la tarjeta dentro, antes de que la Action haga ningún commit. Necesitas [Node.js 24+](https://nodejs.org) y un clon de este repositorio; `dist/` ya viene compilado, así que no hay que instalar ni compilar nada.
+
+```text
+node dist/cli.js --username <usuario> [--readme <ruta>] [--out <archivo.md>] [--html <archivo.html>] [--<input> <valor>]...
 ```
 
-Cada input funciona como `--flag`. `--readme` mete la tarjeta en una copia de tu README, `--out` guarda el Markdown y `--html` genera una página con tu README completo tal como lo muestra GitHub (con su propia API de Markdown), con selector claro/oscuro. No se hace ningún commit.
+`<...>` es un valor que reemplazas y `[...]` es opcional.
+
+| Opción | Obligatoria | Qué hace |
+|---|---|---|
+| Token | Sí | Se lee de la variable de entorno `GITHUB_TOKEN` (o `GH_TOKEN`), o se pasa con `--token <token>`. |
+| `--username <usuario>` | Sí | El usuario de GitHub cuyas estadísticas se muestran. |
+| `--readme <ruta>` | No | Un README existente con los marcadores, que se usa como base. La tarjeta se mete en una copia en memoria: el archivo no se modifica. Sin esta opción, el resultado es solo la tarjeta. |
+| `--out <archivo.md>` | No | Guarda el Markdown resultante en ese archivo. |
+| `--html <archivo.html>` | No | Guarda una página que muestra el resultado tal como lo renderiza GitHub (con su propia API de Markdown), con selector claro/oscuro. |
+| `--<input> <valor>` | No | Cualquier input de la Action, con guiones o guiones bajos: `--locale es`, `--show-stats "commits, prs"`. |
+
+Sin `--out` ni `--html`, el Markdown se imprime en la terminal. Las rutas relativas parten de la carpeta donde está la terminal. No se crea ninguna carpeta ni se hace ningún commit.
+
+Ejemplo: tu repo de perfil está clonado junto a este, como `../octocat`.
+
+```powershell
+# PowerShell
+$env:GITHUB_TOKEN = "<token>"
+node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
+```
+
+```bash
+# bash / zsh
+export GITHUB_TOKEN=<token>
+node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
+```
+
+Luego abre `preview.html`. `pnpm preview --username octocat ...` ejecuta el mismo comando.
+
+Para ver de dónde sale cada número, con el mismo token: `node dist/diagnose.js <usuario>` (o `pnpm diagnose <usuario>`).
 
 ## Desarrollo
 
-Node 24+. El código está en TypeScript en `src/`; la Action ejecuta `dist/`, que se sube compilado (el CI falla si no está al día).
+Node 24+ y [pnpm](https://pnpm.io/installation) (la versión está fijada en `package.json` y pnpm cambia a ella solo). El código está en TypeScript en `src/`; la Action ejecuta `dist/`, que se sube compilado (el CI falla si no está al día).
 
 ```bash
-npm ci
-npm run lint       # Biome: lint y formato (npm run format los corrige)
-npm test           # revisión de tipos, tests y tests de commit/amend con repos git reales
-npm run build      # src/ -> dist/ (sube dist/ junto con tu cambio)
-npm run linguist   # regenera src/data/languages.json y extensions.json desde la versión fijada de Linguist
-npm run icons      # regenera src/data/icons.json (Devicon y Simple Icons, revisando cada URL)
-npm run diagnose -- <usuario>
+pnpm install
+pnpm lint       # Biome: lint y formato (pnpm format los corrige)
+pnpm test       # revisión de tipos, tests y tests de commit/amend con repos git reales
+pnpm build      # src/ -> dist/ (sube dist/ junto con tu cambio)
+pnpm linguist   # regenera src/data/languages.json y extensions.json desde la versión fijada de Linguist
+pnpm icons      # regenera src/data/icons.json (Devicon y Simple Icons, revisando cada URL)
 ```
 
 ## Licencia

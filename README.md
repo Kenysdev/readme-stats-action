@@ -121,7 +121,7 @@ The numbers follow [GitHub's own contribution rules](https://docs.github.com/en/
 - **Contributed to** counts every repository (`owner/name`) where you committed, opened a pull request or issue, or reviewed.
 - **Languages**: the bytes of your repositories (as GitHub's language bar measures them), plus the lines added in your open or merged pull requests to other people's repositories, by each file's language (at about 40 bytes a line). A pull request only counts the share of its commits that are yours, and a commit that travels through several pull requests (your fork, then upstream) counts once; merge commits are left out. Files GitHub does not count (Markdown, JSON, lock files, dependencies, build output, docs) are left out too. Commits pushed straight to someone else's repository without a pull request are not included: GitHub's API does not list their files cheaply.
 
-`npm run diagnose -- <username>` prints all of this per year, where your pull requests went and the languages they add, to compare tokens or other cards.
+`node dist/diagnose.js <username>` prints all of this per year, where your pull requests went and the languages they add, to compare tokens or other cards.
 
 ## Language categories
 
@@ -141,24 +141,54 @@ Icons cover 125 languages: colour logos from [Devicon](https://devicon.dev), the
 
 ## Preview locally
 
-```bash
-GITHUB_TOKEN=<token> node dist/cli.js --username <user> --readme ../<user>/README.md --html preview.html
+See the card, or your whole README with the card in it, before the action commits anything. You need [Node.js 24+](https://nodejs.org) and a clone of this repository; the compiled `dist/` is committed, so nothing has to be installed or built.
+
+```text
+node dist/cli.js --username <user> [--readme <path>] [--out <file.md>] [--html <file.html>] [--<input> <value>]...
 ```
 
-Every input works as a `--flag`. `--readme` puts the card into a copy of your README, `--out` saves the Markdown, and `--html` writes a page with your whole README as GitHub renders it (through GitHub's own Markdown API), with a light/dark switch. Nothing is committed.
+`<...>` is a value you replace and `[...]` is optional.
+
+| Option | Required | What it does |
+|---|---|---|
+| Token | Yes | Read from the `GITHUB_TOKEN` (or `GH_TOKEN`) environment variable, or given as `--token <token>`. |
+| `--username <user>` | Yes | The GitHub user whose stats are shown. |
+| `--readme <path>` | No | An existing README with the markers, used as the base. The card goes into a copy in memory: the file itself is not changed. Without it, the result is the card alone. |
+| `--out <file.md>` | No | Saves the resulting Markdown to that file. |
+| `--html <file.html>` | No | Saves a page that shows the result as GitHub renders it (through GitHub's own Markdown API), with a light/dark switch. |
+| `--<input> <value>` | No | Any input of the action, with dashes or underscores: `--locale es`, `--show-stats "commits, prs"`. |
+
+With neither `--out` nor `--html`, the Markdown is printed in the terminal. Relative paths start from the folder the terminal is in. No folder is created and nothing is committed.
+
+Example: your profile repository is cloned next to this one, as `../octocat`.
+
+```powershell
+# PowerShell
+$env:GITHUB_TOKEN = "<token>"
+node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
+```
+
+```bash
+# bash / zsh
+export GITHUB_TOKEN=<token>
+node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
+```
+
+Then open `preview.html`. `pnpm preview --username octocat ...` runs the same command.
+
+To see where each number comes from, with the same token: `node dist/diagnose.js <user>` (or `pnpm diagnose <user>`).
 
 ## Development
 
-Node 24+. The source is TypeScript in `src/`; the action runs the compiled `dist/`, which is committed (CI fails if it is out of date).
+Node 24+ and [pnpm](https://pnpm.io/installation) (the version is pinned in `package.json`, and pnpm switches to it by itself). The source is TypeScript in `src/`; the action runs the compiled `dist/`, which is committed (CI fails if it is out of date).
 
 ```bash
-npm ci
-npm run lint       # Biome: lint and formatting (npm run format fixes them)
-npm test           # type-check, then unit tests and commit/amend tests against real git repositories
-npm run build      # src/ -> dist/ (commit dist/ with your change)
-npm run linguist   # regenerate src/data/languages.json and extensions.json from the pinned Linguist release
-npm run icons      # regenerate src/data/icons.json (Devicon and Simple Icons, every URL checked)
-npm run diagnose -- <username>
+pnpm install
+pnpm lint       # Biome: lint and formatting (pnpm format fixes them)
+pnpm test       # type-check, then unit tests and commit/amend tests against real git repositories
+pnpm build      # src/ -> dist/ (commit dist/ with your change)
+pnpm linguist   # regenerate src/data/languages.json and extensions.json from the pinned Linguist release
+pnpm icons      # regenerate src/data/icons.json (Devicon and Simple Icons, every URL checked)
 ```
 
 ## License
