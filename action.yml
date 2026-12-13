@@ -1,0 +1,117 @@
+name: "README Stats (text card)"
+description: "Writes your GitHub stats and languages, grouped by category with icons, as a text card in your profile README."
+author: "Kenysdev"
+
+branding:
+  icon: "bar-chart-2"
+  color: "blue"
+
+inputs:
+  token:
+    description: "Token used to read your stats. A personal access token (read:user, plus repo for private repositories) gives complete numbers; the default GITHUB_TOKEN only sees public data."
+    required: false
+    default: ${{ github.token }}
+  username:
+    description: "GitHub user to show. Defaults to the owner of the repository running the workflow."
+    required: false
+  readme_path:
+    description: "README to update, relative to the repository root. It must contain the README-STATS:START and README-STATS:END markers."
+    required: false
+    default: "README.md"
+  locale:
+    description: "Card language: en or es."
+    required: false
+    default: "en"
+  title:
+    description: "Card title. Defaults to a localized \"GitHub Stats\"."
+    required: false
+  show_stats:
+    description: "Comma-separated stats, in order: commits, contributions (everything in your contribution graph), prs, issues, reviews, contributed_to, stars, repos, followers. Use none to hide the row."
+    required: false
+    default: "contributions, commits, prs, contributed_to"
+  languages_from:
+    description: "repos_and_prs: bytes of code in your repositories plus the lines you added in pull requests to other people's repositories, by each file's language. repos: only the bytes in your repositories."
+    required: false
+    default: "repos_and_prs"
+  show_languages:
+    description: "Show the languages section."
+    required: false
+    default: "true"
+  hide_categories:
+    description: "Language categories to hide: programming, frontend, devops, data, docs."
+    required: false
+  category_overrides:
+    description: "Move languages to another category, e.g. \"Jupyter Notebook:programming, Vue:frontend\"."
+    required: false
+  min_language_percent:
+    description: "Languages with a smaller share fold into the \"+ N more\" list (a category's first language always shows)."
+    required: false
+    default: "0.5"
+  max_languages_per_category:
+    description: "Most languages listed per category; the rest go in a collapsed \"+ N more\" list."
+    required: false
+    default: "8"
+  exclude_repos:
+    description: "Repository names whose languages are not counted."
+    required: false
+  exclude_languages:
+    description: "Languages that are never shown."
+    required: false
+  include_forks:
+    description: "Count the bytes of your forks (they mostly hold other people's code)."
+    required: false
+    default: "false"
+  include_archived:
+    description: "Count the bytes of your archived repositories."
+    required: false
+    default: "true"
+  count_private:
+    description: "Add contributions to repositories the token cannot see (only when your profile shows private contributions)."
+    required: false
+    default: "true"
+  icons:
+    description: "Show a Devicon icon next to each language."
+    required: false
+    default: "true"
+  icon_size:
+    description: "Icon size in pixels."
+    required: false
+    default: "16"
+  bar_width:
+    description: "Characters in each language bar; 0 hides the bars."
+    required: false
+    default: "12"
+  align:
+    description: "Card position: center or left."
+    required: false
+    default: "center"
+  show_footer:
+    description: "Show the \"updated automatically\" line with the date the data last changed."
+    required: false
+    default: "true"
+  timezone:
+    description: "IANA time zone for the footer date, e.g. America/Mexico_City."
+    required: false
+    default: "UTC"
+  commit_mode:
+    description: "amend: keep a single stats commit on top, amending it while it is the latest commit. new: one commit per change. none: only write the file."
+    required: false
+    default: "amend"
+  commit_message:
+    description: "Message of the stats commit. In amend mode only a commit with exactly this message is amended."
+    required: false
+    default: "chore(readme-stats): update stats"
+  dry_run:
+    description: "Print the card without writing or committing anything."
+    required: false
+    default: "false"
+
+outputs:
+  changed:
+    description: "true when the stats changed since the last run."
+  commit:
+    description: "What was done: amended, committed or none."
+
+runs:
+  using: "node24"
+  main: "dist/index.js"
