@@ -32,7 +32,7 @@ English · [Español](README.es.md)
 <!-- README-STATS:END -->
 ```
 
-**2. Add a token** (recommended). The default `GITHUB_TOKEN` only sees public activity. For complete numbers create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with read-only access to _All repositories_ (Metadata + Contents), or a classic token with `read:user` and `repo`, and save it as the repository secret `README_STATS_TOKEN`.
+**2. Add a read-only token** (recommended). The default `GITHUB_TOKEN` only sees public activity. For complete numbers create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to _All repositories_ and only two permissions, both _Read-only_: Metadata and Contents. Save it as the repository secret `README_STATS_TOKEN`. The action only reads with it; the commit is pushed with the workflow's own `GITHUB_TOKEN`. A classic token with `read:user` and `repo` also works, but `repo` grants write access to every repository you have, so prefer the fine-grained one.
 
 **3. Add the workflow** as `.github/workflows/readme-stats.yml`:
 
@@ -201,6 +201,16 @@ The action collects no data and has no server of its own. It only talks to:
 - your repository, to commit the updated README.
 
 The card is plain Markdown. Its icons are images hosted on jsDelivr and Simple Icons; GitHub serves them to your visitors through its own image proxy, so those sites do not see who views your profile. The local tools (`dist/cli.js` and `dist/diagnose.js`) only call the GitHub API, with the token you set.
+
+## Security
+
+- **The token only reads.** The `token` input is sent only to the GitHub API, to read your stats. It never pushes, so a read-only token is all it needs.
+- **Writes stay in this repository.** The commit uses the workflow's `GITHUB_TOKEN`, which reaches only the repository running the workflow, with the `contents: write` permission you give it, and expires when the run ends.
+- **Only the README changes.** The action rewrites only the text between the markers and commits only that file, even if an earlier step staged others. It refuses paths and links that lead outside the repository, and files that are not UTF-8. It amends only its own previous commit, and pushes with a lease, so it never overwrites anybody's work.
+- **Nothing is installed.** The action has no runtime dependencies: what runs is the `dist/` folder you can read in this repository.
+- **Pin it if you prefer.** `@v1` follows every 1.x release. To run one exact version that you have reviewed, use its full commit SHA: `Kenysdev/readme-stats-action@<sha> # v1.0.1`.
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## License
 

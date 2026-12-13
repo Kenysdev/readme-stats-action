@@ -32,7 +32,7 @@
 <!-- README-STATS:END -->
 ```
 
-**2. Agrega un token** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) de solo lectura sobre _All repositories_ (Metadata + Contents), o uno clásico con `read:user` y `repo`, y guárdalo como secreto del repositorio `README_STATS_TOKEN`.
+**2. Agrega un token de solo lectura** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) con acceso a _All repositories_ y solo dos permisos, ambos _Read-only_: Metadata y Contents. Guárdalo como secreto del repositorio `README_STATS_TOKEN`. La Action solo lee con él; el commit se sube con el `GITHUB_TOKEN` propio del workflow. Un token clásico con `read:user` y `repo` también funciona, pero `repo` da permiso de escritura sobre todos tus repositorios, así que es mejor el fine-grained.
 
 **3. Agrega el workflow** como `.github/workflows/readme-stats.yml`:
 
@@ -182,6 +182,16 @@ La Action no recoge datos y no tiene un servidor propio. Solo se comunica con:
 - tu repositorio, para hacer commit del README actualizado.
 
 La tarjeta es Markdown. Sus íconos son imágenes alojadas en jsDelivr y Simple Icons; GitHub se las sirve a tus visitantes a través de su propio proxy de imágenes, así que esos sitios no ven quién visita tu perfil. Las herramientas locales (`dist/cli.js` y `dist/diagnose.js`) solo llaman a la API de GitHub, con el token que configures.
+
+## Seguridad
+
+- **El token solo lee.** El input `token` solo se envía a la API de GitHub, para leer tus estadísticas. Nunca se usa para hacer push, así que basta con un token de solo lectura.
+- **La escritura se queda en este repositorio.** El commit usa el `GITHUB_TOKEN` del workflow, que solo alcanza el repositorio donde corre el workflow, con el permiso `contents: write` que le das, y caduca al terminar la ejecución.
+- **Solo cambia el README.** La Action reescribe solo el texto entre los marcadores y hace commit solo de ese archivo, aunque un paso anterior haya preparado otros. Rechaza rutas y enlaces que salgan del repositorio, y archivos que no estén en UTF-8. Solo enmienda su propio commit anterior, y hace push con candado, así que nunca sobrescribe el trabajo de nadie.
+- **No instala nada.** La Action no tiene dependencias en ejecución: lo que corre es la carpeta `dist/` que puedes leer en este repositorio.
+- **Fíjala si lo prefieres.** `@v1` sigue cada versión 1.x. Para ejecutar una versión exacta que ya revisaste, usa el SHA completo de su commit: `Kenysdev/readme-stats-action@<sha> # v1.0.1`.
+
+Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
