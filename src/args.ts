@@ -1,4 +1,7 @@
-/** Command-line flags of the local tools: "--name value" or "--name=value". */
+/**
+ * Command-line flags of the local tools: "--name value" or "--name=value".
+ * A bare "--" (which package managers may pass through) is skipped.
+ */
 
 export interface ParsedArgs {
   /** Flags the tool handles itself. */
@@ -11,7 +14,8 @@ export function parseArgs(args: string[], localFlags: readonly string[]): Parsed
   const parsed: ParsedArgs = { local: {}, inputs: {} };
   for (let i = 0; i < args.length; i++) {
     const flag = args[i] ?? "";
-    if (!flag.startsWith("--") || flag === "--") throw new Error(`Unexpected argument "${flag}"`);
+    if (flag === "--") continue;
+    if (!flag.startsWith("--")) throw new Error(`Unexpected argument "${flag}"`);
     const equals = flag.indexOf("=");
     const name = flag.slice(2, equals === -1 ? undefined : equals);
     const value = equals === -1 ? args[++i] : flag.slice(equals + 1);
