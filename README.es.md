@@ -172,6 +172,15 @@ pnpm linguist   # regenera src/data/languages.json y extensions.json desde la ve
 pnpm icons      # regenera src/data/icons.json (Devicon y Simple Icons, revisando cada URL)
 ```
 
+## Privacidad
+
+La Action no recoge datos y no tiene un servidor propio. Solo se comunica con:
+
+- la API de GitHub, con el token que le das, para leer tus estadísticas;
+- tu repositorio, para hacer commit del README actualizado.
+
+La tarjeta es Markdown. Sus íconos son imágenes alojadas en jsDelivr y Simple Icons; GitHub se las sirve a tus visitantes a través de su propio proxy de imágenes, así que esos sitios no ven quién visita tu perfil. Las herramientas locales (`dist/cli.js` y `dist/diagnose.js`) solo llaman a la API de GitHub, con el token que configures.
+
 ## Licencia
 
-[MIT](LICENSE) © Kenysdev
+Publicada bajo la [licencia MIT](LICENSE) © Kenysdev. Esos términos se aplican a todo el que use, copie o modifique esta Action, también a través de GitHub Marketplace: se entrega "tal cual", sin garantía de ningún tipo.
