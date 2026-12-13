@@ -18,7 +18,7 @@
 
 - **Texto, no imagen.** Markdown nativo que sigue el tema claro u oscuro de GitHub, siempre nítido, seleccionable y buscable.
 - **Lenguajes por categoría.** Programación, frontend y markup, scripting y DevOps, datos y consultas, documentación; cada lenguaje con su ícono, su barra y su porcentaje.
-- **Lenguajes de lo que realmente escribes.** Tus repos cuentan por su código, y tus pull requests a repos *de otras personas* cuentan por los archivos que cambiaste en ellos: tu trabajo open source aparece, sin que un repo políglota meta lenguajes que nunca tocaste.
+- **Lenguajes de lo que realmente escribes.** Tus repos cuentan por su código, y tus pull requests a repos _de otras personas_ cuentan por los archivos que cambiaste en ellos: tu trabajo open source aparece, sin que un repo políglota meta lenguajes que nunca tocaste.
 - **Sin servidor ni timeouts.** Corre con tus minutos de Actions y tu propio token. Las contribuciones de todos los años salen de **una sola** consulta GraphQL, sin importar la antigüedad de tu cuenta.
 - **Historial limpio.** Por defecto el bot mantiene **un solo** commit de estadísticas encima de tu historial y lo enmienda en cada ejecución, en vez de sumar cientos de commits al año. Solo hace commit cuando cambian los números.
 - **Cero dependencias en ejecución.** Escrita en TypeScript y publicada compilada en `dist/`, así el runner la arranca al instante.
@@ -32,7 +32,7 @@
 <!-- README-STATS:END -->
 ```
 
-**2. Agrega un token** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) de solo lectura sobre *All repositories* (Metadata + Contents), o uno clásico con `read:user` y `repo`, y guárdalo como secreto del repositorio `README_STATS_TOKEN`.
+**2. Agrega un token** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) de solo lectura sobre _All repositories_ (Metadata + Contents), o uno clásico con `read:user` y `repo`, y guárdalo como secreto del repositorio `README_STATS_TOKEN`.
 
 **3. Agrega el workflow** como `.github/workflows/readme-stats.yml`:
 
@@ -55,7 +55,7 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
       - uses: Kenysdev/readme-stats-action@v1
@@ -70,26 +70,26 @@ Ejecútalo una vez desde la pestaña **Actions** y aparece la tarjeta.
 
 Todas las opciones están en la [tabla del README en inglés](README.md#options); los nombres son los mismos. Las más usadas:
 
-| Input | Por defecto | Qué hace |
-|---|---|---|
-| `locale` | `en` | Idioma de la tarjeta: `en`, `es`. |
-| `show_stats` | `contributions, commits, prs, contributed_to` | Qué datos mostrar y en qué orden. También `issues`, `reviews`, `stars`, `repos`, `followers` o `none`. |
-| `languages_from` | `repos_and_prs` | `repos_and_prs`: bytes de tus repos más las líneas que agregaste en PRs a repos ajenos, según cada archivo. `repos`: solo tus repos. |
-| `category_overrides` | | Cambia lenguajes de categoría: `Jupyter Notebook:programming, Vue:frontend`. |
-| `max_languages_per_category` | `8` | Máximo de lenguajes por categoría; el resto se pliega en "+ N más". |
-| `min_language_percent` | `0.5` | Los lenguajes con menos porcentaje también se pliegan (el primero de cada categoría siempre se ve). |
-| `exclude_repos` / `exclude_languages` | | Repos o lenguajes que no se cuentan. |
-| `timezone` | `UTC` | Zona horaria de la fecha del pie, por ejemplo `America/Mexico_City`. |
-| `commit_mode` | `amend` | `amend`, `new` o `none`. |
-| `dry_run` | `false` | Muestra la tarjeta sin escribir nada. |
+| Input                                 | Por defecto                                   | Qué hace                                                                                                                             |
+| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `locale`                              | `en`                                          | Idioma de la tarjeta: `en`, `es`.                                                                                                    |
+| `show_stats`                          | `contributions, commits, prs, contributed_to` | Qué datos mostrar y en qué orden. También `issues`, `reviews`, `stars`, `repos`, `followers` o `none`.                               |
+| `languages_from`                      | `repos_and_prs`                               | `repos_and_prs`: bytes de tus repos más las líneas que agregaste en PRs a repos ajenos, según cada archivo. `repos`: solo tus repos. |
+| `category_overrides`                  |                                               | Cambia lenguajes de categoría: `Jupyter Notebook:programming, Vue:frontend`.                                                         |
+| `max_languages_per_category`          | `8`                                           | Máximo de lenguajes por categoría; el resto se pliega en "+ N más".                                                                  |
+| `min_language_percent`                | `0.5`                                         | Los lenguajes con menos porcentaje también se pliegan (el primero de cada categoría siempre se ve).                                  |
+| `exclude_repos` / `exclude_languages` |                                               | Repos o lenguajes que no se cuentan.                                                                                                 |
+| `timezone`                            | `UTC`                                         | Zona horaria de la fecha del pie, por ejemplo `America/Mexico_City`.                                                                 |
+| `commit_mode`                         | `amend`                                       | `amend`, `new` o `none`.                                                                                                             |
+| `dry_run`                             | `false`                                       | Muestra la tarjeta sin escribir nada.                                                                                                |
 
 ## Cómo funcionan los commits
 
-| `commit_mode` | Qué pasa cuando cambian los datos |
-|---|---|
-| `amend` *(por defecto)* | Si el último commit es el de estadísticas de esta Action (mismo autor bot, mismo mensaje, solo cambió el README), se enmienda y se sube con `--force-with-lease`. Si no, se crea un commit nuevo. Nunca hay más de un commit de estadísticas entre dos tuyos. |
-| `new` | Un commit nuevo por cada cambio. |
-| `none` | Solo escribe el archivo; el commit lo haces tú. |
+| `commit_mode`           | Qué pasa cuando cambian los datos                                                                                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amend` _(por defecto)_ | Si el último commit es el de estadísticas de esta Action (mismo autor bot, mismo mensaje, solo cambió el README), se enmienda y se sube con `--force-with-lease`. Si no, se crea un commit nuevo. Nunca hay más de un commit de estadísticas entre dos tuyos. |
+| `new`                   | Un commit nuevo por cada cambio.                                                                                                                                                                                                                              |
+| `none`                  | Solo escribe el archivo; el commit lo haces tú.                                                                                                                                                                                                               |
 
 Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie muestra cuándo cambiaron tus **datos** por última vez.
 
@@ -102,9 +102,23 @@ Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie
 - **Contribuciones:** el total de tu gráfico de contribuciones (commits, PRs, issues, revisiones y repos creados). Otras tarjetas lo llaman "commits".
 - **Pull requests e issues:** los que el token puede ver; un token fine-grained solo ve los repos privados de la cuenta para la que se creó.
 - **Contribuí a:** cada repo (`dueño/nombre`) donde hiciste commits, abriste una PR o un issue, o hiciste una revisión.
-- **Lenguajes:** los bytes de tus repos (como los mide la barra de lenguajes de GitHub), más las líneas que agregaste en PRs abiertas o mergeadas a repos ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Se excluye lo que GitHub no cuenta: Markdown, JSON, archivos lock, carpetas de dependencias. No se incluyen commits subidos directo a repos ajenos sin PR.
+- **Lenguajes:** los bytes de tus repos (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus PRs abiertas o mergeadas a repos ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una PR solo cuenta la parte de sus commits que es tuya, y un commit que pasa por varias PRs (tu fork y luego el repo original) cuenta una sola vez; los commits de merge no cuentan. También se excluye lo que GitHub no cuenta (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen commits subidos directo a repos ajenos sin PR.
 
-`npm run diagnose -- <usuario>` muestra todo esto por año y dónde está cada PR, para comparar tokens u otras tarjetas.
+`npm run diagnose -- <usuario>` muestra todo esto por año, a dónde fueron tus PRs y qué lenguajes aportan, para comparar tokens u otras tarjetas.
+
+## Íconos
+
+Hay íconos para 125 lenguajes: logos a color de [Devicon](https://devicon.dev) y, si no hay, logos de un color de [Simple Icons](https://simpleicons.org). Un logo que no se leería en el tema claro o en el oscuro de GitHub (Rust, Solidity…) se dibuja en gris, y un lenguaje sin logo lleva un ícono genérico `</>`, así todas las filas quedan alineadas.
+
+## Solución de problemas
+
+| Mensaje | Qué hacer |
+|---|---|
+| `Permission ... denied` / `403` al hacer push | Agrega `permissions: contents: write` al workflow. |
+| `detached commit (a pull request or tag run)` | Ejecuta el workflow con `schedule`, `workflow_dispatch` o `push`, no en pull requests. |
+| `The branch changed while the stats were being built` (aviso) | Alguien hizo push durante la ejecución. No se sobrescribió nada; la siguiente ejecución lo pone al día. |
+| `Some data was left out` (aviso) | Parte de los datos es de una organización para la que tu token no está autorizado (SAML). Autoriza el token o ignora el aviso. |
+| `rate limit was reached` | Demasiadas llamadas a la API en la última hora; la siguiente ejecución funcionará. |
 
 ## Vista previa local
 
@@ -120,10 +134,11 @@ Node 24+. El código está en TypeScript en `src/`; la Action ejecuta `dist/`, q
 
 ```bash
 npm ci
+npm run lint       # Biome: lint y formato (npm run format los corrige)
+npm test           # revisión de tipos, tests y tests de commit/amend con repos git reales
 npm run build      # src/ -> dist/ (sube dist/ junto con tu cambio)
-npm test           # revisión de tipos + tests, incluidos los de commit/amend con repos git reales
-npm run icons      # regenera src/data/icons.json desde la versión fijada de Devicon
-npm run extensions # regenera src/data/extensions.json desde la versión fijada de Linguist
+npm run linguist   # regenera src/data/languages.json y extensions.json desde la versión fijada de Linguist
+npm run icons      # regenera src/data/icons.json (Devicon y Simple Icons, revisando cada URL)
 npm run diagnose -- <usuario>
 ```
 
