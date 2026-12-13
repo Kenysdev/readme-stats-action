@@ -9,17 +9,33 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    name: Lint, test and build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - name: dist/ matches the sources
         run: |
           npm run build
           git diff --exit-code -- dist || { echo "::error::dist/ is out of date: run npm run build and commit it"; exit 1; }
+
+  action:
+    name: Run the action (dry run)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        id: stats
+        with:
+          username: ${{ github.repository_owner }}
+          readme_path: test/e2e/README.md
+          dry_run: true
+      - name: Outputs
+        run: echo "changed=${{ steps.stats.outputs.changed }} commit=${{ steps.stats.outputs.commit }}"
