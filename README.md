@@ -109,7 +109,7 @@ Run it once from the **Actions** tab, and the card appears.
 If nothing but the date would change, nothing is written or committed: the footer shows when your **data** last changed.
 
 > [!NOTE]
-> In `amend` mode the stats commit on `main` is rewritten. If you edit the README locally, run `git pull --rebase` (or `git fetch && git reset --hard origin/main` when you have nothing local) before committing. Editing on github.com needs nothing special. `--force-with-lease` makes the bot's push fail, rather than overwrite, if you pushed in the meantime; the next run then starts a fresh stats commit.
+> In `amend` mode the stats commit on `main` is rewritten. If you edit the README locally, run `git pull --rebase` (or `git fetch && git reset --hard origin/main` when you have nothing local) before committing. Editing on github.com needs nothing special. `--force-with-lease` makes the bot's push fail, rather than overwrite, if you pushed in the meantime; the next run then starts a fresh stats commit. If the branch does not accept force pushes (branch protection or a ruleset), the action adds a new commit instead and warns you; set `commit_mode: new` to skip the attempt.
 
 ## What the numbers mean
 
@@ -135,6 +135,8 @@ Icons cover 125 languages: colour logos from [Devicon](https://devicon.dev), the
 |---|---|
 | `Permission ... denied` / `403` on push | Add `permissions: contents: write` to the workflow. |
 | `detached commit (a pull request or tag run)` | Run the workflow on `schedule`, `workflow_dispatch` or `push`, not on pull requests. |
+| `This branch does not accept force pushes` (warning) | The branch is protected against force pushes, so the stats went into a new commit. Set `commit_mode: new`, or allow force pushes on that branch. |
+| `protection rules declined the push` | The branch's rules refuse even a regular push (for example, they require pull requests or signed commits). Relax the rule, or set `commit_mode: none` and commit the README in a step of your own. |
 | `The branch changed while the stats were being built` (warning) | Someone pushed during the run. Nothing was overwritten; the next run catches up. |
 | `Some data was left out` (warning) | Part of the data belongs to an organization your token is not authorized for (SAML single sign-on). Authorize the token for it, or ignore the warning. |
 | `rate limit was reached` | Too many API calls in the last hour; the next run will work. |

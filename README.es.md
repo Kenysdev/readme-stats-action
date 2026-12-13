@@ -94,7 +94,7 @@ Todas las opciones están en la [tabla del README en inglés](README.md#options)
 Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie muestra cuándo cambiaron tus **datos** por última vez.
 
 > [!NOTE]
-> En modo `amend` el commit de estadísticas de `main` se reescribe. Si editas el README desde tu PC, haz `git pull --rebase` (o `git fetch && git reset --hard origin/main` si no tienes nada local) antes de hacer commit. Editar desde github.com no requiere nada especial. Con `--force-with-lease`, si subiste algo mientras tanto, el push del bot falla en vez de sobrescribirlo, y la siguiente ejecución empieza un commit nuevo.
+> En modo `amend` el commit de estadísticas de `main` se reescribe. Si editas el README desde tu PC, haz `git pull --rebase` (o `git fetch && git reset --hard origin/main` si no tienes nada local) antes de hacer commit. Editar desde github.com no requiere nada especial. Con `--force-with-lease`, si subiste algo mientras tanto, el push del bot falla en vez de sobrescribirlo, y la siguiente ejecución empieza un commit nuevo. Si la rama no acepta push forzado (protección de rama o un ruleset), la Action crea un commit nuevo y te avisa; usa `commit_mode: new` para no intentarlo.
 
 ## Qué significa cada número
 
@@ -116,6 +116,8 @@ Hay íconos para 125 lenguajes: logos a color de [Devicon](https://devicon.dev) 
 |---|---|
 | `Permission ... denied` / `403` al hacer push | Agrega `permissions: contents: write` al workflow. |
 | `detached commit (a pull request or tag run)` | Ejecuta el workflow con `schedule`, `workflow_dispatch` o `push`, no en pull requests. |
+| `This branch does not accept force pushes` (aviso) | La rama está protegida contra push forzado, así que las estadísticas se guardaron en un commit nuevo. Usa `commit_mode: new`, o permite el push forzado en esa rama. |
+| `protection rules declined the push` | Las reglas de la rama rechazan incluso un push normal (por ejemplo, exigen pull requests o commits firmados). Relaja la regla, o usa `commit_mode: none` y haz el commit del README en un paso propio. |
 | `The branch changed while the stats were being built` (aviso) | Alguien hizo push durante la ejecución. No se sobrescribió nada; la siguiente ejecución lo pone al día. |
 | `Some data was left out` (aviso) | Parte de los datos es de una organización para la que tu token no está autorizado (SAML). Autoriza el token o ignora el aviso. |
 | `rate limit was reached` | Demasiadas llamadas a la API en la última hora; la siguiente ejecución funcionará. |
