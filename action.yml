@@ -23,7 +23,7 @@ inputs:
     required: false
     default: "en"
   title:
-    description: "Card title. Defaults to a localized \"GitHub Stats\"."
+    description: 'Card title. Defaults to a localized "GitHub Stats".'
     required: false
   show_stats:
     description: "Comma-separated stats, in order: commits, contributions (everything in your contribution graph), prs, issues, reviews, contributed_to, stars, repos, followers. Use none to hide the row."
@@ -41,14 +41,14 @@ inputs:
     description: "Language categories to hide: programming, frontend, devops, data, docs."
     required: false
   category_overrides:
-    description: "Move languages to another category, e.g. \"Jupyter Notebook:programming, Vue:frontend\"."
+    description: 'Move languages to another category, e.g. "Jupyter Notebook:programming, Vue:frontend".'
     required: false
   min_language_percent:
-    description: "Languages with a smaller share fold into the \"+ N more\" list (a category's first language always shows)."
+    description: 'Languages with a smaller share fold into the "+ N more" list (a category''s first language always shows).'
     required: false
     default: "0.5"
   max_languages_per_category:
-    description: "Most languages listed per category; the rest go in a collapsed \"+ N more\" list."
+    description: 'Most languages listed per category; the rest go in a collapsed "+ N more" list.'
     required: false
     default: "8"
   exclude_repos:
@@ -86,7 +86,7 @@ inputs:
     required: false
     default: "center"
   show_footer:
-    description: "Show the \"updated automatically\" line with the date the data last changed."
+    description: 'Show the "updated automatically" line with the date the data last changed.'
     required: false
     default: "true"
   timezone:

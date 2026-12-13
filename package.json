@@ -14,15 +14,18 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.test.json --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test .build/test/*.test.js",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "node -e \"require('node:fs').rmSync('.build', { recursive: true, force: true })\" && tsc -p tsconfig.test.json && node --test .build/test/*.test.js",
     "preview": "node dist/cli.js",
+    "diagnose": "node dist/diagnose.js",
     "icons": "node scripts/build-icons.ts",
-    "diagnose": "node scripts/diagnose.ts",
-    "extensions": "node scripts/build-extensions.ts"
+    "linguist": "node scripts/build-linguist.ts"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2"
   }
