@@ -115,12 +115,18 @@ test("a stats commit that touched other files is never amended", (t) => {
   const repo = setup();
   t.after(() => rmSync(repo.root, { recursive: true, force: true }));
 
+  // A commit with the bot's name and message that also changed another file, made by hand.
   const dir = repo.fresh();
+  git(["config", "user.name", BOT_NAME], { cwd: dir });
+  git(["config", "user.email", BOT_EMAIL], { cwd: dir });
+  writeFileSync(path.join(dir, "README.md"), "v1\n");
   writeFileSync(path.join(dir, "other.txt"), "changed by hand\n");
-  git(["add", "other.txt"], { cwd: dir });
-  assert.equal(run(dir, "v1\n"), "committed");
+  git(["commit", "-q", "-am", MESSAGE], { cwd: dir });
+  git(["push", "-q", "origin", "HEAD:refs/heads/main"], { cwd: dir });
+
   assert.equal(run(repo.fresh(), "v2\n"), "committed");
   assert.equal(repo.log().length, 4);
+  assert.equal(git(["show", "main:other.txt"], { cwd: repo.remote }), "changed by hand");
 });
 
 test("new mode always adds a commit", (t) => {
@@ -145,6 +151,25 @@ test("the lease stops an amend from overwriting a commit pushed meanwhile", (t) 
 
   assert.throws(() => run(stale, "v2\n"), PushRejectedError);
   assert.equal(repo.log()[0], "human@example.com|meanwhile");
+});
+
+test("only the README is committed, even when other files were staged", (t) => {
+  const repo = setup();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+
+  const touched = (dir: string) => git(["diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"], { cwd: dir });
+  for (const [content, result] of [
+    ["v1\n", "committed"],
+    ["v2\n", "amended"],
+  ] as const) {
+    const dir = repo.fresh();
+    writeFileSync(path.join(dir, "secret.env"), "TOKEN=x\n");
+    git(["add", "secret.env"], { cwd: dir });
+    assert.equal(run(dir, content), result);
+    assert.equal(touched(dir), "README.md");
+    assert.equal(git(["diff", "--cached", "--name-only"], { cwd: dir }), "secret.env");
+  }
+  assert.throws(() => git(["show", "main:secret.env"], { cwd: repo.remote }), GitError);
 });
 
 test("when force pushes are blocked, an amend becomes a new commit with a warning", (t) => {

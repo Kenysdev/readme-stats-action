@@ -123,12 +123,14 @@ export function commitAndPush({ cwd, file, message, mode, onWarning = () => {} }
   }
 
   const branch = currentBranch(cwd);
+  // "--only -- file" commits the README alone, even if an earlier step staged other files.
   git(["add", "--", file], { cwd });
+  const onlyReadme = ["--only", "--", file];
 
   let forcePushBlocked = false;
   if (mode === CommitMode.Amend && isOwnStatsCommit({ cwd, file, message })) {
     const previous = git(["rev-parse", "HEAD"], { cwd });
-    git(["commit", "--amend", "--no-edit", "--date=now"], { cwd });
+    git(["commit", "--amend", "--no-edit", "--date=now", ...onlyReadme], { cwd });
     try {
       // The lease makes the push fail instead of overwriting anything pushed meanwhile.
       push(cwd, [`--force-with-lease=refs/heads/${branch}:${previous}`, "origin", `HEAD:refs/heads/${branch}`]);
@@ -141,7 +143,7 @@ export function commitAndPush({ cwd, file, message, mode, onWarning = () => {} }
     }
   }
 
-  git(["commit", "-m", message], { cwd });
+  git(["commit", "-m", message, ...onlyReadme], { cwd });
   push(cwd, ["origin", `HEAD:refs/heads/${branch}`]);
   if (forcePushBlocked) onWarning(FORCE_PUSH_BLOCKED);
   return "committed";
