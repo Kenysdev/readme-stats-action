@@ -1,10 +1,10 @@
-import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BYTES_PER_LINE, computeStats } from "../src/stats.js";
-import { categoryOf, iconOf, languageOfPath, parseCategoryOverrides } from "../src/languages.js";
-import { buildContributionsQuery, yearWindows } from "../src/github.js";
+import { test } from "node:test";
+import { buildContributionsQuery, yearWindows } from "../src/github/queries.js";
+import { categoryOf, GENERIC_ICON, hasLogo, iconOf, languageOfPath, parseCategoryOverrides } from "../src/languages.js";
+import { BYTES_PER_LINE, computeStats, samplesFromPullRequests } from "../src/stats.js";
 import { LanguageSource } from "../src/types.js";
-import { contributions, profile, pullRequests } from "./fixtures.js";
+import { commit, contributions, pr, profile, pullRequests } from "./fixtures.js";
 
 const fromRepos = { languagesFrom: LanguageSource.Repositories };
 const names = (stats: ReturnType<typeof computeStats>) => stats.languages.flatMap((g) => g.items.map((i) => i.name));
@@ -45,6 +45,33 @@ test("pull requests add the languages of the files you changed, not the repo's m
   assert.equal(weight(withPrs, "JavaScript"), 0);
 });
 
+const linesOf = (prs: Parameters<typeof samplesFromPullRequests>[0], language: string) =>
+  samplesFromPullRequests(prs, "octocat")
+    .filter((s) => s.language === language)
+    .reduce((sum, s) => sum + s.weight / BYTES_PER_LINE, 0);
+
+test("a pull request only counts your share of its commits", () => {
+  // A "dev into main" pull request: one commit of four is yours.
+  const release = pr(
+    "other/app",
+    [["src/main.go", 400]],
+    [commit("a"), commit("b", ["ana"]), commit("c", ["ana"]), commit("d", [])],
+  );
+  assert.equal(linesOf([release], "Go"), 100);
+});
+
+test("commits that travel through several pull requests count once", () => {
+  const work = [commit("x"), commit("y")];
+  const inFork = pr("octocat/fork", [["bot.ts", 300]], work, { isFork: true });
+  const upstream = pr("other/bot", [["bot.ts", 300]], work);
+  assert.equal(linesOf([upstream, inFork], "TypeScript"), 300);
+});
+
+test("merge commits and co-authored commits are handled", () => {
+  const withMerge = pr("other/app", [["a.py", 100]], [commit("m", ["octocat"], true), commit("p", ["octocat", "ana"])]);
+  assert.equal(linesOf([withMerge], "Python"), 100, "the merge commit does not count, the co-authored one does");
+});
+
 test("file paths map to languages like GitHub's Linguist", () => {
   assert.equal(languageOfPath("a/b/main.py"), "Python");
   assert.equal(languageOfPath("src/lib.rs"), "Rust");
@@ -55,14 +82,23 @@ test("file paths map to languages like GitHub's Linguist", () => {
   assert.equal(languageOfPath("data.json"), undefined);
   assert.equal(languageOfPath("vendor/lib/x.go"), undefined);
   assert.equal(languageOfPath("dist/app.min.js"), undefined);
+  assert.equal(languageOfPath("docs/conf.py"), undefined);
+  assert.equal(languageOfPath("views/page.blade.php"), "Blade");
+  assert.equal(languageOfPath("script.vim"), "Vim script");
 });
 
 test("by repositories, languages are bytes of your own code", () => {
   const stats = computeStats(profile, contributions, pullRequests, fromRepos);
-  assert.deepEqual(stats.languages.map((g) => g.category), ["programming", "frontend", "devops", "data", "docs"]);
+  assert.deepEqual(
+    stats.languages.map((g) => g.category),
+    ["programming", "frontend", "devops", "data", "docs"],
+  );
   const total = stats.languages.reduce((sum, g) => sum + g.percent, 0);
   assert.ok(Math.abs(total - 100) < 1e-9);
-  assert.deepEqual(stats.languages[0]?.items.map((i) => i.name), ["TypeScript", "Python", "Rust"]);
+  assert.deepEqual(
+    stats.languages[0]?.items.map((i) => i.name),
+    ["TypeScript", "Python", "Rust"],
+  );
 });
 
 test("excluded repos, languages and archived repos are skipped", () => {
@@ -74,9 +110,17 @@ test("excluded repos, languages and archived repos are skipped", () => {
   });
   assert.deepEqual(names(stats).sort(), ["Dockerfile", "TeX", "TypeScript"]);
 
-  const withoutChallenges = computeStats(profile, contributions, pullRequests, { ...fromRepos, excludeRepos: ["other/challenges"] });
+  const withoutChallenges = computeStats(profile, contributions, pullRequests, {
+    ...fromRepos,
+    excludeRepos: ["other/challenges"],
+  });
   const withPrs = computeStats(profile, contributions, pullRequests, { excludeRepos: ["challenges", "web"] });
-  assert.deepEqual(names(withPrs).sort(), names(withoutChallenges).filter((n) => !["Vue", "CSS", "HTML"].includes(n)).sort());
+  assert.deepEqual(
+    names(withPrs).sort(),
+    names(withoutChallenges)
+      .filter((n) => !["Vue", "CSS", "HTML"].includes(n))
+      .sort(),
+  );
 });
 
 test("category overrides move a language and reject typos", () => {
@@ -88,19 +132,30 @@ test("category overrides move a language and reject typos", () => {
   assert.throws(() => parseCategoryOverrides(["Vue"]), /Language:category/);
 });
 
-test("icons exist for common languages, dark logos swapped for grey ones", () => {
-  assert.match(iconOf("JavaScript")?.url ?? "", /devicon@[\d.]+\/icons\/javascript\//);
-  assert.ok(iconOf("Rust")?.neutral);
-  assert.equal(iconOf("Not A Language"), undefined);
+test("icons: logos for known languages, grey for dark ones, a generic one for the rest", () => {
+  assert.match(iconOf("JavaScript").url, /devicon@[\d.]+\/icons\/javascript\//);
+  assert.match(iconOf("Nushell").url, /cdn\.simpleicons\.org\/nushell\//);
+  assert.ok(iconOf("Rust").neutral);
+  assert.equal(hasLogo("Not A Language"), false);
+  assert.equal(iconOf("Not A Language"), GENERIC_ICON);
 });
 
 test("one aliased query covers every year since the account was created", () => {
   const windows = yearWindows("2022-06-15T10:00:00Z", new Date("2024-03-01T00:00:00Z"));
-  assert.deepEqual(windows.map((w) => w.year), [2022, 2023, 2024]);
+  assert.deepEqual(
+    windows.map((w) => w.year),
+    [2022, 2023, 2024],
+  );
   assert.equal(windows[0]?.from, "2022-06-15T10:00:00.000Z");
   assert.equal(windows[2]?.to, "2024-03-01T00:00:00.000Z");
   const query = buildContributionsQuery(windows);
   assert.equal(query.match(/contributionsCollection/g)?.length, 3);
-  assert.match(query, /y2023: contributionsCollection\(from: "2023-01-01T00:00:00.000Z", to: "2024-01-01T00:00:00.000Z"\)/);
-  assert.match(query, /commitContributionsByRepository\(maxRepositories: 100\) \{ contributions \{ totalCount \} repository \{ nameWithOwner \} \}/);
+  assert.match(
+    query,
+    /y2023: contributionsCollection\(from: "2023-01-01T00:00:00.000Z", to: "2024-01-01T00:00:00.000Z"\)/,
+  );
+  assert.match(
+    query,
+    /commitContributionsByRepository\(maxRepositories: 100\) \{ contributions \{ totalCount \} repository \{ nameWithOwner \} \}/,
+  );
 });
