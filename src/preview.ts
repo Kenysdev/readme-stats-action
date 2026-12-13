@@ -3,7 +3,8 @@
  * profile: rendered by GitHub's own Markdown API (same sanitizer, same image
  * proxy) and styled with GitHub's Markdown CSS, with a light/dark switch.
  */
-import { GitHubError } from "./github.js";
+import { GitHubError } from "./github/client.js";
+import { escapeHtml } from "./html.js";
 
 const CSS = "https://cdn.jsdelivr.net/npm/github-markdown-css@5";
 
@@ -23,8 +24,6 @@ export async function renderMarkdown(token: string, text: string, context: strin
   return res.text();
 }
 
-const escape = (text: string) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-
 /** A standalone page that frames the rendered README like a GitHub profile. */
 export function previewPage(html: string, { title }: { title: string }): string {
   return `<!doctype html>
@@ -32,7 +31,7 @@ export function previewPage(html: string, { title }: { title: string }): string 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escape(title)} · preview</title>
+<title>${escapeHtml(title)} · preview</title>
 <link id="theme" rel="stylesheet" href="${CSS}/github-markdown-light.css">
 <style>
   :root { color-scheme: light; --bg: #ffffff; --border: #d1d9e0; --muted: #59636e; --head: #f6f8fa; }
@@ -53,7 +52,7 @@ export function previewPage(html: string, { title }: { title: string }): string 
   <span><button data-theme="light" aria-pressed="true">Light</button> <button data-theme="dark" aria-pressed="false">Dark</button></span>
 </div>
 <div class="box">
-  <header>${escape(title)}</header>
+  <header>${escapeHtml(title)}</header>
   <article class="markdown-body">
 ${html}
   </article>
