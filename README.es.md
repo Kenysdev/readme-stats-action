@@ -1,0 +1,132 @@
+<div align="center">
+
+# 📊 README Stats Action
+
+**Tus estadísticas y lenguajes de GitHub como una tarjeta de texto en el README de tu perfil: agrupados por categoría, con íconos y actualizados automáticamente.**
+
+[![CI](https://github.com/Kenysdev/readme-stats-action/actions/workflows/ci.yml/badge.svg)](https://github.com/Kenysdev/readme-stats-action/actions/workflows/ci.yml)
+[![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-blue.svg)](LICENSE)
+![Sin dependencias](https://img.shields.io/badge/dependencias-0-brightgreen)
+
+[English](README.md) · Español
+
+<img src="docs/preview-light.png" width="49%" alt="Tarjeta en el tema claro de GitHub"> <img src="docs/preview-dark.png" width="49%" alt="Tarjeta en el tema oscuro de GitHub">
+
+</div>
+
+## Por qué
+
+- **Texto, no imagen.** Markdown nativo que sigue el tema claro u oscuro de GitHub, siempre nítido, seleccionable y buscable.
+- **Lenguajes por categoría.** Programación, frontend y markup, scripting y DevOps, datos y consultas, documentación; cada lenguaje con su ícono, su barra y su porcentaje.
+- **Lenguajes de lo que realmente escribes.** Tus repos cuentan por su código, y tus pull requests a repos *de otras personas* cuentan por los archivos que cambiaste en ellos: tu trabajo open source aparece, sin que un repo políglota meta lenguajes que nunca tocaste.
+- **Sin servidor ni timeouts.** Corre con tus minutos de Actions y tu propio token. Las contribuciones de todos los años salen de **una sola** consulta GraphQL, sin importar la antigüedad de tu cuenta.
+- **Historial limpio.** Por defecto el bot mantiene **un solo** commit de estadísticas encima de tu historial y lo enmienda en cada ejecución, en vez de sumar cientos de commits al año. Solo hace commit cuando cambian los números.
+- **Cero dependencias en ejecución.** Escrita en TypeScript y publicada compilada en `dist/`, así el runner la arranca al instante.
+
+## Inicio rápido
+
+**1. Marca dónde va la tarjeta** en el README de tu perfil (`<usuario>/<usuario>`):
+
+```markdown
+<!-- README-STATS:START -->
+<!-- README-STATS:END -->
+```
+
+**2. Agrega un token** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) de solo lectura sobre *All repositories* (Metadata + Contents), o uno clásico con `read:user` y `repo`, y guárdalo como secreto del repositorio `README_STATS_TOKEN`.
+
+**3. Agrega el workflow** como `.github/workflows/readme-stats.yml`:
+
+```yaml
+name: README stats
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # todos los días a las 06:17 UTC
+  workflow_dispatch: # y un botón "Run workflow"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+      - uses: Kenysdev/readme-stats-action@v1
+        with:
+          token: ${{ secrets.README_STATS_TOKEN }}
+          locale: es
+```
+
+Ejecútalo una vez desde la pestaña **Actions** y aparece la tarjeta.
+
+## Opciones
+
+Todas las opciones están en la [tabla del README en inglés](README.md#options); los nombres son los mismos. Las más usadas:
+
+| Input | Por defecto | Qué hace |
+|---|---|---|
+| `locale` | `en` | Idioma de la tarjeta: `en`, `es`. |
+| `show_stats` | `contributions, commits, prs, contributed_to` | Qué datos mostrar y en qué orden. También `issues`, `reviews`, `stars`, `repos`, `followers` o `none`. |
+| `languages_from` | `repos_and_prs` | `repos_and_prs`: bytes de tus repos más las líneas que agregaste en PRs a repos ajenos, según cada archivo. `repos`: solo tus repos. |
+| `category_overrides` | | Cambia lenguajes de categoría: `Jupyter Notebook:programming, Vue:frontend`. |
+| `max_languages_per_category` | `8` | Máximo de lenguajes por categoría; el resto se pliega en "+ N más". |
+| `min_language_percent` | `0.5` | Los lenguajes con menos porcentaje también se pliegan (el primero de cada categoría siempre se ve). |
+| `exclude_repos` / `exclude_languages` | | Repos o lenguajes que no se cuentan. |
+| `timezone` | `UTC` | Zona horaria de la fecha del pie, por ejemplo `America/Mexico_City`. |
+| `commit_mode` | `amend` | `amend`, `new` o `none`. |
+| `dry_run` | `false` | Muestra la tarjeta sin escribir nada. |
+
+## Cómo funcionan los commits
+
+| `commit_mode` | Qué pasa cuando cambian los datos |
+|---|---|
+| `amend` *(por defecto)* | Si el último commit es el de estadísticas de esta Action (mismo autor bot, mismo mensaje, solo cambió el README), se enmienda y se sube con `--force-with-lease`. Si no, se crea un commit nuevo. Nunca hay más de un commit de estadísticas entre dos tuyos. |
+| `new` | Un commit nuevo por cada cambio. |
+| `none` | Solo escribe el archivo; el commit lo haces tú. |
+
+Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie muestra cuándo cambiaron tus **datos** por última vez.
+
+> [!NOTE]
+> En modo `amend` el commit de estadísticas de `main` se reescribe. Si editas el README desde tu PC, haz `git pull --rebase` (o `git fetch && git reset --hard origin/main` si no tienes nada local) antes de hacer commit. Editar desde github.com no requiere nada especial. Con `--force-with-lease`, si subiste algo mientras tanto, el push del bot falla en vez de sobrescribirlo, y la siguiente ejecución empieza un commit nuevo.
+
+## Qué significa cada número
+
+- **Commits:** cuentan cuando llegan a la rama principal (o `gh-pages`) de un repo que **no es fork**, con un email vinculado a tu cuenta. Los de otras ramas cuentan al mergearse; los de tu fork cuentan cuando tu PR se mergea en el repo original, y aparecen ahí.
+- **Contribuciones:** el total de tu gráfico de contribuciones (commits, PRs, issues, revisiones y repos creados). Otras tarjetas lo llaman "commits".
+- **Pull requests e issues:** los que el token puede ver; un token fine-grained solo ve los repos privados de la cuenta para la que se creó.
+- **Contribuí a:** cada repo (`dueño/nombre`) donde hiciste commits, abriste una PR o un issue, o hiciste una revisión.
+- **Lenguajes:** los bytes de tus repos (como los mide la barra de lenguajes de GitHub), más las líneas que agregaste en PRs abiertas o mergeadas a repos ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Se excluye lo que GitHub no cuenta: Markdown, JSON, archivos lock, carpetas de dependencias. No se incluyen commits subidos directo a repos ajenos sin PR.
+
+`npm run diagnose -- <usuario>` muestra todo esto por año y dónde está cada PR, para comparar tokens u otras tarjetas.
+
+## Vista previa local
+
+```bash
+GITHUB_TOKEN=<token> node dist/cli.js --username <usuario> --readme ../<usuario>/README.md --html preview.html
+```
+
+Cada input funciona como `--flag`. `--readme` mete la tarjeta en una copia de tu README, `--out` guarda el Markdown y `--html` genera una página con tu README completo tal como lo muestra GitHub (con su propia API de Markdown), con selector claro/oscuro. No se hace ningún commit.
+
+## Desarrollo
+
+Node 24+. El código está en TypeScript en `src/`; la Action ejecuta `dist/`, que se sube compilado (el CI falla si no está al día).
+
+```bash
+npm ci
+npm run build      # src/ -> dist/ (sube dist/ junto con tu cambio)
+npm test           # revisión de tipos + tests, incluidos los de commit/amend con repos git reales
+npm run icons      # regenera src/data/icons.json desde la versión fijada de Devicon
+npm run extensions # regenera src/data/extensions.json desde la versión fijada de Linguist
+npm run diagnose -- <usuario>
+```
+
+## Licencia
+
+[MIT](LICENSE) © Kenysdev
