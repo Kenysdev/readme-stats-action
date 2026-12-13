@@ -22,7 +22,8 @@ jobs:
           fetch-depth: 2
       - uses: Kenysdev/readme-stats-action@v1
         with:
-          token: ${{ secrets.README_STATS_TOKEN }}
+          # Without the secret, it falls back to public data.
+          token: ${{ secrets.README_STATS_TOKEN || github.token }}
           # title: "🖥️ GitHub Analytics"
           # locale: es
           # show_stats: contributions, commits, prs, contributed_to, reviews

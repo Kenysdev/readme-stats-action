@@ -16,25 +16,41 @@
 
 ## Por qué
 
-- **Texto, no imagen.** Markdown nativo que sigue el tema claro u oscuro de GitHub, siempre nítido, seleccionable y buscable.
-- **Lenguajes por categoría.** Programación, frontend y markup, scripting y DevOps, datos y consultas, documentación; cada lenguaje con su ícono, su barra y su porcentaje.
-- **Lenguajes de lo que realmente escribes.** Tus repos cuentan por su código, y tus pull requests a repos _de otras personas_ cuentan por los archivos que cambiaste en ellos: tu trabajo open source aparece, sin que un repo políglota meta lenguajes que nunca tocaste.
-- **Sin servidor ni timeouts.** Corre con tus minutos de Actions y tu propio token. Las contribuciones de todos los años salen de **una sola** consulta GraphQL, sin importar la antigüedad de tu cuenta.
-- **Historial limpio.** Por defecto el bot mantiene **un solo** commit de estadísticas encima de tu historial y lo enmienda en cada ejecución, en vez de sumar cientos de commits al año. Solo hace commit cuando cambian los números.
-- **Cero dependencias en ejecución.** Escrita en TypeScript y publicada compilada en `dist/`, así el runner la arranca al instante.
+- **Texto, no imagen.** Markdown nativo que sigue el tema claro u oscuro de GitHub, siempre nítido, y que se puede seleccionar y buscar.
+- **Lenguajes por categoría.** Programación, frontend, scripting y DevOps, datos y documentación, cada lenguaje con su ícono, su barra y su porcentaje.
+- **Los lenguajes que realmente escribes.** Tus repositorios cuentan por su código, y tus pull requests a proyectos de otras personas cuentan por los archivos que cambiaste, así que tu trabajo open source aparece sin que un repositorio políglota sume lenguajes que nunca tocaste.
+- **Historial limpio.** Un solo commit de estadísticas encima de tu historial, que se actualiza solo cuando cambian tus números, en vez de cientos de commits al año.
+- **Rápida e independiente.** Sin servidor y sin dependencias: corre con tus propios minutos de Actions, y todos tus años de contribuciones llegan en una sola consulta.
 
 ## Inicio rápido
 
-**1. Marca dónde va la tarjeta** en el README de tu perfil (`<usuario>/<usuario>`):
+Todo ocurre en GitHub: no hay nada que clonar, instalar ni descargar.
+
+**1. Marca dónde va la tarjeta** en el README de tu perfil (el repositorio que se llama como tu usuario):
 
 ```markdown
 <!-- README-STATS:START -->
 <!-- README-STATS:END -->
 ```
 
-**2. Agrega un token de solo lectura** (recomendado). El `GITHUB_TOKEN` por defecto solo ve actividad pública. Para números completos crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) con acceso a _All repositories_ y solo dos permisos, ambos _Read-only_: Metadata y Contents. Guárdalo como secreto del repositorio `README_STATS_TOKEN`. La Action solo lee con él; el commit se sube con el `GITHUB_TOKEN` propio del workflow. Un token clásico con `read:user` y `repo` también funciona, pero `repo` da permiso de escritura sobre todos tus repositorios, así que es mejor el fine-grained.
+**2. Agrega un token** _(opcional, recomendado)_. Sin él, la tarjeta solo cuenta tu actividad pública. Para números completos, [crea un token fine-grained](https://github.com/settings/personal-access-tokens/new) con acceso a _All repositories_ y dos permisos, ambos _Read-only_: **Metadata** y **Contents**. Guárdalo en el repositorio de tu perfil como el secreto `README_STATS_TOKEN` (_Settings → Secrets and variables → Actions_).
 
-**3. Agrega el workflow** como `.github/workflows/readme-stats.yml`:
+<details>
+<summary>Paso a paso</summary>
+
+1. Abre [_Settings → Developer settings → Personal access tokens → Fine-grained tokens_](https://github.com/settings/personal-access-tokens/new) y elige **Generate new token**.
+2. Ponle un nombre (por ejemplo `README stats`) y una fecha de vencimiento.
+3. En **Repository access**, elige **All repositories**.
+4. En **Permissions**, agrega **Contents** con acceso **Read-only**. **Metadata** se agrega sola como solo lectura. No agregues nada más.
+5. Elige **Generate token** y cópialo: GitHub lo muestra una sola vez.
+6. En el repositorio de tu perfil, abre _Settings → Secrets and variables → Actions_ y elige **New repository secret**.
+7. Llámalo `README_STATS_TOKEN`, pega el token y elige **Add secret**.
+
+**Cuando el token venza**, la ejecución falla con `GitHub rejected the token (401)`: genera uno nuevo y actualiza el secreto con él.
+
+</details>
+
+**3. Agrega el workflow** al mismo repositorio como `.github/workflows/readme-stats.yml`:
 
 ```yaml
 name: README stats
@@ -42,7 +58,7 @@ name: README stats
 on:
   schedule:
     - cron: "17 6 * * *" # todos los días a las 06:17 UTC
-  workflow_dispatch: # y un botón "Run workflow"
+  workflow_dispatch: # agrega un botón "Run workflow"
 
 permissions:
   contents: write
@@ -60,61 +76,168 @@ jobs:
           fetch-depth: 2
       - uses: Kenysdev/readme-stats-action@v1
         with:
-          token: ${{ secrets.README_STATS_TOKEN }}
+          # Sin el secreto, usa solo los datos públicos.
+          token: ${{ secrets.README_STATS_TOKEN || github.token }}
           locale: es
 ```
 
-Ejecútalo una vez desde la pestaña **Actions** y aparece la tarjeta.
+**Y listo.** Ejecútalo una vez desde _Actions → README stats → Run workflow_ para ver la tarjeta de inmediato; después se actualiza sola todos los días.
 
-## Opciones
+## Personalizar
 
-Todas las opciones están en la [tabla del README en inglés](README.md#options); los nombres son los mismos. Las más usadas:
+> [!TIP]
+> Este paso es opcional: los valores por defecto ya dan la tarjeta de las imágenes, con tus propios números.
 
-| Input                                 | Por defecto                                   | Qué hace                                                                                                                             |
-| ------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `locale`                              | `en`                                          | Idioma de la tarjeta: `en`, `es`.                                                                                                    |
-| `show_stats`                          | `contributions, commits, prs, contributed_to` | Qué datos mostrar y en qué orden. También `issues`, `reviews`, `stars`, `repos`, `followers` o `none`.                               |
-| `languages_from`                      | `repos_and_prs`                               | `repos_and_prs`: bytes de tus repos más las líneas que agregaste en PRs a repos ajenos, según cada archivo. `repos`: solo tus repos. |
-| `category_overrides`                  |                                               | Cambia lenguajes de categoría: `Jupyter Notebook:programming, Vue:frontend`.                                                         |
-| `max_languages_per_category`          | `8`                                           | Máximo de lenguajes por categoría; el resto se pliega en "+ N más".                                                                  |
-| `min_language_percent`                | `0.5`                                         | Los lenguajes con menos porcentaje también se pliegan (el primero de cada categoría siempre se ve).                                  |
-| `exclude_repos` / `exclude_languages` |                                               | Repos o lenguajes que no se cuentan.                                                                                                 |
-| `timezone`                            | `UTC`                                         | Zona horaria de la fecha del pie, por ejemplo `America/Mexico_City`.                                                                 |
-| `commit_mode`                         | `amend`                                       | `amend`, `new` o `none`.                                                                                                             |
-| `dry_run`                             | `false`                                       | Muestra la tarjeta sin escribir nada.                                                                                                |
+Para cambiar algo, agrega su opción debajo de `with:` en tu workflow. Por ejemplo, `show_languages: false` oculta los lenguajes:
 
-## Cómo funcionan los commits
+```yaml
+      - uses: Kenysdev/readme-stats-action@v1
+        with:
+          token: ${{ secrets.README_STATS_TOKEN || github.token }}
+          title: "🖥️ GitHub Analytics"
+          locale: es
+          show_stats: contributions, commits, prs, reviews
+          timezone: America/Mexico_City
+```
 
-| `commit_mode`           | Qué pasa cuando cambian los datos                                                                                                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amend` _(por defecto)_ | Si el último commit es el de estadísticas de esta Action (mismo autor bot, mismo mensaje, solo cambió el README), se enmienda y se sube con `--force-with-lease`. Si no, se crea un commit nuevo. Nunca hay más de un commit de estadísticas entre dos tuyos. |
-| `new`                   | Un commit nuevo por cada cambio.                                                                                                                                                                                                                              |
-| `none`                  | Solo escribe el archivo; el commit lo haces tú.                                                                                                                                                                                                               |
+<details>
+<summary><b>Tarjeta</b> · título, idioma, estadísticas, alineación, pie</summary>
 
-Si lo único que cambiaría es la fecha, no se escribe ni se hace commit: el pie muestra cuándo cambiaron tus **datos** por última vez.
+| Input | Por defecto | Qué hace |
+|---|---|---|
+| `title` | `📊 Estadísticas de GitHub`, según el idioma | Título de la tarjeta. |
+| `locale` | `en` | Idioma de la tarjeta: `en` o `es`. |
+| `show_stats` | `contributions, commits, prs, contributed_to` | Datos que se muestran, en ese orden. También hay `issues`, `reviews`, `stars`, `repos` y `followers`. `none` oculta la fila. |
+| `align` | `center` | `center` o `left`. |
+| `show_footer` | `true` | Muestra la línea "actualizado automáticamente", con la fecha en que cambiaron tus datos por última vez. |
+| `timezone` | `UTC` | Zona horaria de esa fecha, por ejemplo `America/Mexico_City`. |
+
+</details>
+
+<details>
+<summary><b>Lenguajes</b> · origen, categorías, límites, exclusiones, íconos y barras</summary>
+
+| Input | Por defecto | Qué hace |
+|---|---|---|
+| `show_languages` | `true` | Muestra la sección de lenguajes. |
+| `languages_from` | `repos_and_prs` | `repos_and_prs`: el código de tus repositorios más los archivos que cambiaste en pull requests a repositorios ajenos. `repos`: solo tus repositorios. |
+| `max_languages_per_category` | `8` | Lenguajes por categoría; el resto se pliega en una lista "+ N más". |
+| `min_language_percent` | `0.5` | Los lenguajes con menor porcentaje también se pliegan (el principal de cada categoría siempre se ve). |
+| `hide_categories` | | Categorías que se ocultan: `programming`, `frontend`, `devops`, `data`, `docs`. |
+| `category_overrides` | | Cambia lenguajes de categoría: `Jupyter Notebook:programming, Vue:frontend`. |
+| `exclude_repos` | | Repositorios cuyo código no se cuenta. |
+| `exclude_languages` | | Lenguajes que nunca se muestran. |
+| `include_forks` | `false` | Cuenta el código de tus forks (casi todo es de otras personas). |
+| `include_archived` | `true` | Cuenta el código de tus repositorios archivados. |
+| `icons` | `true` | Muestra un ícono junto a cada lenguaje. |
+| `icon_size` | `16` | Tamaño de los íconos en píxeles. |
+| `bar_width` | `12` | Largo de las barras en caracteres; `0` las oculta. |
+
+</details>
+
+<details>
+<summary><b>Datos y commits</b> · token, usuario, contribuciones privadas, archivo, modo de commit</summary>
+
+| Input | Por defecto | Qué hace |
+|---|---|---|
+| `token` | `github.token` | Token que lee tus estadísticas (mira el inicio rápido). |
+| `username` | dueño del repositorio | De quién son las estadísticas. |
+| `count_private` | `true` | Suma las contribuciones privadas que el token no ve, si tu perfil las muestra. |
+| `readme_path` | `README.md` | Archivo que se actualiza. |
+| `commit_mode` | `amend` | `amend`, `new` o `none`, explicados abajo. |
+| `commit_message` | `chore(readme-stats): update stats` | Mensaje del commit de estadísticas. |
+| `dry_run` | `false` | Muestra la tarjeta en el log de la ejecución, sin escribir nada. |
+
+Los pasos siguientes pueden leer dos salidas: `changed` (`true` o `false`) y `commit` (`amended`, `committed` o `none`).
+
+</details>
+
+## Cómo hace los commits
+
+La Action solo hace commit cuando cambian tus números: una fecha nueva no cuenta, así que el pie muestra cuándo cambiaron tus **datos** por última vez. Hay tres modos:
+
+| `commit_mode` | Qué hace |
+|---|---|
+| `amend` _(por defecto)_ | Mantiene **un solo** commit de estadísticas encima de tu historial. Mientras el último commit siga siendo el suyo, lo actualiza; en cuanto haces un commit tú, la siguiente actualización empieza uno nuevo. |
+| `new` | Agrega un commit nuevo en cada actualización. |
+| `none` | Actualiza el README en la copia temporal de tu repositorio que usa el workflow, y **no** hace commit. Solo sirve en workflows donde un paso posterior hace el commit, por ejemplo para guardar varios archivos generados en un solo commit. Sin ese paso, el cambio se pierde al terminar la ejecución. |
 
 > [!NOTE]
-> En modo `amend` el commit de estadísticas de `main` se reescribe. Si editas el README desde tu PC, haz `git pull --rebase` (o `git fetch && git reset --hard origin/main` si no tienes nada local) antes de hacer commit. Editar desde github.com no requiere nada especial. Con `--force-with-lease`, si subiste algo mientras tanto, el push del bot falla en vez de sobrescribirlo, y la siguiente ejecución empieza un commit nuevo. Si la rama no acepta push forzado (protección de rama o un ruleset), la Action crea un commit nuevo y te avisa; usa `commit_mode: new` para no intentarlo.
+> Con `amend`, el commit de estadísticas de tu rama se reescribe. Editar desde github.com no requiere nada especial; si editas el README en tu computadora, haz `git pull --rebase` antes de hacer commit. El bot nunca sobrescribe tu trabajo: si haces push durante una ejecución, su push falla sin dañar nada y la siguiente ejecución lo pone al día. Si tu rama no permite push forzado, crea un commit nuevo y te avisa; usa `commit_mode: new` para no intentarlo.
 
-## Qué significa cada número
+## Vista previa antes de publicar (opcional)
 
-- **Commits:** cuentan cuando llegan a la rama principal (o `gh-pages`) de un repo que **no es fork**, con un email vinculado a tu cuenta. Los de otras ramas cuentan al mergearse; los de tu fork cuentan cuando tu PR se mergea en el repo original, y aparecen ahí.
-- **Contribuciones:** el total de tu gráfico de contribuciones (commits, PRs, issues, revisiones y repos creados). Otras tarjetas lo llaman "commits".
-- **Pull requests e issues:** los que el token puede ver; un token fine-grained solo ve los repos privados de la cuenta para la que se creó.
-- **Contribuí a:** cada repo (`dueño/nombre`) donde hiciste commits, abriste una PR o un issue, o hiciste una revisión.
-- **Lenguajes:** los bytes de tus repos (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus PRs abiertas o mergeadas a repos ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una PR solo cuenta la parte de sus commits que es tuya, y un commit que pasa por varias PRs (tu fork y luego el repo original) cuenta una sola vez; los commits de merge no cuentan. También se excluye lo que GitHub no cuenta (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen commits subidos directo a repos ajenos sin PR.
+Puedes ver la tarjeta en tu computadora antes de que el workflow haga commit. Es la única parte que necesita una copia de este repositorio, además de [Node.js 24+](https://nodejs.org); el código ya viene compilado, así que no hay nada que instalar ni compilar.
 
-`node dist/diagnose.js <usuario>` muestra todo esto por año, a dónde fueron tus PRs y qué lenguajes aportan, para comparar tokens u otras tarjetas.
+<details>
+<summary><b>Cómo generar la vista previa</b></summary>
 
-## Íconos
+```bash
+git clone https://github.com/Kenysdev/readme-stats-action
+cd readme-stats-action
+export GITHUB_TOKEN=<token>             # PowerShell: $env:GITHUB_TOKEN = "<token>"
+node dist/cli.js --username <usuario>   # imprime la tarjeta en la terminal
+```
+
+Para verla como la mostrará GitHub, dentro de tu propio README (aquí, un clon del repositorio de tu perfil junto a esta carpeta), con selector claro/oscuro:
+
+```bash
+node dist/cli.js --username <usuario> --readme ../<usuario>/README.md --html preview.html
+```
+
+Luego abre `preview.html`. Tu README solo se lee: la tarjeta se mete en una copia y no se hace ningún commit.
+
+Todas las opciones de la vista previa:
+
+| Opción | Qué hace |
+|---|---|
+| `--username <usuario>` | **Obligatoria.** De quién son las estadísticas. |
+| `--readme <ruta>` | Un README con los marcadores, que se usa como base. Sin esta opción, el resultado es solo la tarjeta. |
+| `--out <archivo.md>` | Guarda el Markdown resultante en ese archivo. |
+| `--html <archivo.html>` | Guarda una página que muestra el resultado tal como lo renderiza GitHub, con su propia API de Markdown. |
+| `--<input> <valor>` | Cualquier opción de la Action, con guiones o guiones bajos: `--locale es`, `--show-stats "commits, prs"`. |
+| `--token <token>` | El token, si no está en `GITHUB_TOKEN` ni en `GH_TOKEN`. |
+
+Sin `--out` ni `--html`, el resultado se imprime en la terminal. Las rutas relativas parten de la carpeta donde está la terminal. `pnpm preview ...` ejecuta el mismo comando.
+
+Para ver de dónde sale cada número, año por año, con el mismo token: `node dist/diagnose.js <usuario>`.
+
+</details>
+
+## Preguntas frecuentes
+
+<details>
+<summary><b>¿Qué cuenta cada estadística?</b></summary>
+
+Los números siguen [las reglas de contribuciones de GitHub](https://docs.github.com/es/account-and-profile/setting-up-and-managing-your-github-profile/managing-contribution-settings-on-your-profile/why-are-my-contributions-not-showing-up-on-my-profile):
+
+- **Commits:** cuentan cuando llegan a la rama principal (o `gh-pages`) de un repositorio que **no es fork**, hechos con un email vinculado a tu cuenta. Los de otras ramas cuentan al hacer merge en la rama principal; los de tu fork cuentan cuando tu pull request se integra en el repositorio original, y aparecen ahí. Los privados se suman si tu perfil muestra contribuciones privadas (`count_private`).
+- **Contribuciones:** el total de tu gráfico de contribuciones: commits, pull requests, issues, revisiones y repositorios creados. Otras tarjetas llaman "commits" a este número.
+- **Pull requests e issues:** los que el token puede ver; un token fine-grained solo ve los repositorios privados de la cuenta para la que se creó.
+- **Contribuí a:** cada repositorio (`dueño/nombre`) donde hiciste commits, abriste una pull request o un issue, o hiciste una revisión.
+- **Lenguajes:** los bytes de tus repositorios (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus pull requests abiertas o integradas en repositorios ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una pull request solo cuenta la parte de sus commits que es tuya, un commit que pasa por varias pull requests (tu fork y luego el original) cuenta una sola vez, y los commits de merge no cuentan. Tampoco cuenta lo que GitHub excluye (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen los commits subidos directo a repositorios ajenos sin pull request, porque la API de GitHub no da sus archivos de forma eficiente.
+
+Para comparar con otras tarjetas, las [herramientas de vista previa](#vista-previa-antes-de-publicar-opcional) incluyen `node dist/diagnose.js <usuario>`, que muestra todo esto año por año, a dónde fueron tus pull requests y qué lenguajes aportan.
+
+</details>
+
+<details>
+<summary><b>¿Cómo se agrupan los lenguajes y de dónde salen los íconos?</b></summary>
+
+La API de GitHub da el nombre de cada lenguaje, no su tipo, así que la agrupación sale de [`src/languages.ts`](src/languages.ts). Los lenguajes desconocidos cuentan como programación; puedes moverlos con `category_overrides`.
 
 Hay íconos para 125 lenguajes: logos a color de [Devicon](https://devicon.dev) y, si no hay, logos de un color de [Simple Icons](https://simpleicons.org). Un logo que no se leería en el tema claro o en el oscuro de GitHub (Rust, Solidity…) se dibuja en gris, y un lenguaje sin logo lleva un ícono genérico `</>`, así todas las filas quedan alineadas.
 
-## Solución de problemas
+</details>
+
+<details>
+<summary><b>Solución de problemas</b></summary>
 
 | Mensaje | Qué hacer |
 |---|---|
 | `Permission ... denied` / `403` al hacer push | Agrega `permissions: contents: write` al workflow. |
+| `GitHub rejected the token (401)` | El token venció o se borró: genera uno nuevo y actualiza el secreto `README_STATS_TOKEN`. |
+| `Input required and not supplied: token` | El secreto no existe o está vacío: usa `${{ secrets.README_STATS_TOKEN \|\| github.token }}`, como en el inicio rápido. |
 | `detached commit (a pull request or tag run)` | Ejecuta el workflow con `schedule`, `workflow_dispatch` o `push`, no en pull requests. |
 | `This branch does not accept force pushes` (aviso) | La rama está protegida contra push forzado, así que las estadísticas se guardaron en un commit nuevo. Usa `commit_mode: new`, o permite el push forzado en esa rama. |
 | `protection rules declined the push` | Las reglas de la rama rechazan incluso un push normal (por ejemplo, exigen pull requests o commits firmados). Relaja la regla, o usa `commit_mode: none` y haz el commit del README en un paso propio. |
@@ -122,76 +245,30 @@ Hay íconos para 125 lenguajes: logos a color de [Devicon](https://devicon.dev) 
 | `Some data was left out` (aviso) | Parte de los datos es de una organización para la que tu token no está autorizado (SAML). Autoriza el token o ignora el aviso. |
 | `rate limit was reached` | Demasiadas llamadas a la API en la última hora; la siguiente ejecución funcionará. |
 
-## Vista previa local
+</details>
 
-Muestra la tarjeta, o tu README completo con la tarjeta dentro, antes de que la Action haga ningún commit. Necesitas [Node.js 24+](https://nodejs.org) y un clon de este repositorio; `dist/` ya viene compilado, así que no hay que instalar ni compilar nada.
+## Seguridad y privacidad
 
-```text
-node dist/cli.js --username <usuario> [--readme <ruta>] [--out <archivo.md>] [--html <archivo.html>] [--<input> <valor>]...
-```
+- **El token solo lee.** Solo se envía a la API de GitHub, para leer tus estadísticas, y nunca se usa para hacer push. Es mejor un token fine-grained: uno clásico necesita el permiso `repo`, que también puede escribir en todos tus repositorios.
+- **La escritura se queda en el repositorio de tu perfil.** El commit usa el `GITHUB_TOKEN` propio del workflow, que solo alcanza ese repositorio y caduca al terminar la ejecución.
+- **Solo cambia el README.** Solo se reescribe el texto entre los marcadores, y solo se hace commit de ese archivo, aunque otro paso haya preparado más. Se rechazan las rutas y enlaces fuera del repositorio, y los archivos que no estén en UTF-8. Solo enmienda su propio commit, y hace push con candado, así que nunca sobrescribe el trabajo de nadie.
+- **No recoge datos ni instala nada.** Sin servidor, sin analíticas y sin dependencias en ejecución: solo se comunica con la API de GitHub y con tu repositorio, y lo que corre es la carpeta `dist/` que puedes leer aquí. Los íconos llegan a tus visitantes a través del proxy de imágenes de GitHub, así que los sitios de los íconos no ven quién visita tu perfil.
+- **Fíjala si lo prefieres.** `@v1` sigue cada versión 1.x. Para ejecutar una versión exacta que ya revisaste, usa el SHA completo de su commit: `Kenysdev/readme-stats-action@<sha> # v1.0.1`.
 
-`<...>` es un valor que reemplazas y `[...]` es opcional.
-
-| Opción | Obligatoria | Qué hace |
-|---|---|---|
-| Token | Sí | Se lee de la variable de entorno `GITHUB_TOKEN` (o `GH_TOKEN`), o se pasa con `--token <token>`. |
-| `--username <usuario>` | Sí | El usuario de GitHub cuyas estadísticas se muestran. |
-| `--readme <ruta>` | No | Un README existente con los marcadores, que se usa como base. La tarjeta se mete en una copia en memoria: el archivo no se modifica. Sin esta opción, el resultado es solo la tarjeta. |
-| `--out <archivo.md>` | No | Guarda el Markdown resultante en ese archivo. |
-| `--html <archivo.html>` | No | Guarda una página que muestra el resultado tal como lo renderiza GitHub (con su propia API de Markdown), con selector claro/oscuro. |
-| `--<input> <valor>` | No | Cualquier input de la Action, con guiones o guiones bajos: `--locale es`, `--show-stats "commits, prs"`. |
-
-Sin `--out` ni `--html`, el Markdown se imprime en la terminal. Las rutas relativas parten de la carpeta donde está la terminal. No se crea ninguna carpeta ni se hace ningún commit.
-
-Ejemplo: tu repo de perfil está clonado junto a este, como `../octocat`.
-
-```powershell
-# PowerShell
-$env:GITHUB_TOKEN = "<token>"
-node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
-```
-
-```bash
-# bash / zsh
-export GITHUB_TOKEN=<token>
-node dist/cli.js --username octocat --readme ../octocat/README.md --html preview.html
-```
-
-Luego abre `preview.html`. `pnpm preview --username octocat ...` ejecuta el mismo comando.
-
-Para ver de dónde sale cada número, con el mismo token: `node dist/diagnose.js <usuario>` (o `pnpm diagnose <usuario>`).
+Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md).
 
 ## Desarrollo
 
-Node 24+ y [pnpm](https://pnpm.io/installation) (la versión está fijada en `package.json` y pnpm cambia a ella solo). El código está en TypeScript en `src/`; la Action ejecuta `dist/`, que se sube compilado (el CI falla si no está al día).
+Node 24+ y [pnpm](https://pnpm.io/installation) (la versión está fijada en `package.json` y pnpm cambia a ella solo). El código está en TypeScript en `src/`; la Action ejecuta `dist/`, que se sube compilado, y el CI falla si no está al día.
 
 ```bash
 pnpm install
 pnpm lint       # Biome: lint y formato (pnpm format los corrige)
-pnpm test       # revisión de tipos, tests y tests de commit/amend con repos git reales
+pnpm test       # revisión de tipos, tests y tests de commits con repositorios git reales
 pnpm build      # src/ -> dist/ (sube dist/ junto con tu cambio)
 pnpm linguist   # regenera src/data/languages.json y extensions.json desde la versión fijada de Linguist
 pnpm icons      # regenera src/data/icons.json (Devicon y Simple Icons, revisando cada URL)
 ```
-
-## Privacidad
-
-La Action no recoge datos y no tiene un servidor propio. Solo se comunica con:
-
-- la API de GitHub, con el token que le das, para leer tus estadísticas;
-- tu repositorio, para hacer commit del README actualizado.
-
-La tarjeta es Markdown. Sus íconos son imágenes alojadas en jsDelivr y Simple Icons; GitHub se las sirve a tus visitantes a través de su propio proxy de imágenes, así que esos sitios no ven quién visita tu perfil. Las herramientas locales (`dist/cli.js` y `dist/diagnose.js`) solo llaman a la API de GitHub, con el token que configures.
-
-## Seguridad
-
-- **El token solo lee.** El input `token` solo se envía a la API de GitHub, para leer tus estadísticas. Nunca se usa para hacer push, así que basta con un token de solo lectura.
-- **La escritura se queda en este repositorio.** El commit usa el `GITHUB_TOKEN` del workflow, que solo alcanza el repositorio donde corre el workflow, con el permiso `contents: write` que le das, y caduca al terminar la ejecución.
-- **Solo cambia el README.** La Action reescribe solo el texto entre los marcadores y hace commit solo de ese archivo, aunque un paso anterior haya preparado otros. Rechaza rutas y enlaces que salgan del repositorio, y archivos que no estén en UTF-8. Solo enmienda su propio commit anterior, y hace push con candado, así que nunca sobrescribe el trabajo de nadie.
-- **No instala nada.** La Action no tiene dependencias en ejecución: lo que corre es la carpeta `dist/` que puedes leer en este repositorio.
-- **Fíjala si lo prefieres.** `@v1` sigue cada versión 1.x. Para ejecutar una versión exacta que ya revisaste, usa el SHA completo de su commit: `Kenysdev/readme-stats-action@<sha> # v1.0.1`.
-
-Para reportar una vulnerabilidad, mira [SECURITY.md](SECURITY.md).
 
 ## Licencia
 
