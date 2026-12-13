@@ -2,8 +2,9 @@
  * Commits the README. In "amend" mode the bot keeps a single commit on top of
  * your history: if the last commit is the bot's own stats commit (same author,
  * same message, touching only the README) it is amended and force-pushed with
- * a lease; otherwise a new commit is made. So there is never more than one
- * stats commit between two of yours.
+ * a lease; otherwise, or when the branch refuses force pushes, a new commit
+ * is made. So there is never more than one stats commit between two of yours,
+ * unless the branch is protected against force pushes.
  */
 import { execFileSync } from "node:child_process";
 import { CommitMode } from "./types.js";
@@ -15,6 +16,10 @@ export class GitError extends Error {
 /** The branch moved on the remote while the action ran: nothing was overwritten. */
 export class PushRejectedError extends GitError {
     name = "PushRejectedError";
+}
+/** GitHub refused the push: branch protection or a ruleset, as git's "remote:" lines explain. */
+export class PushDeclinedError extends GitError {
+    name = "PushDeclinedError";
 }
 export function git(args, { cwd } = {}) {
     try {
@@ -48,6 +53,10 @@ function push(cwd, args) {
         if (/\[rejected\]|stale info|fetch first|non-fast-forward/i.test(message)) {
             throw new PushRejectedError("The branch changed while the stats were being built; nothing was overwritten.");
         }
+        // "[remote rejected]": the server's rules refused it (GH006 branch protection, GH013 rulesets).
+        if (/\[remote rejected\]|GH006|GH013/i.test(message)) {
+            throw new PushDeclinedError(`${message}\nThe branch's protection rules declined the push; the "remote:" lines say why.`);
+        }
         if (/permission|denied|403/i.test(message)) {
             throw new GitError(`${message}\nGive the workflow write access: "permissions: contents: write".`);
         }
@@ -68,11 +77,16 @@ export function isOwnStatsCommit({ cwd, file, message }) {
         .filter(Boolean);
     return touched.length === 1 && touched[0] === file;
 }
+export const FORCE_PUSH_BLOCKED = "This branch does not accept force pushes, so the stats went into a new commit instead of amending the last one. " +
+    'Set "commit_mode: new" to skip the attempt, or allow force pushes on this branch.';
 /**
- * Commits the README and pushes it.
+ * Commits the README and pushes it. When the branch refuses the force push of
+ * an amend (branch protection or a ruleset), the update goes into a new commit
+ * on top of the previous one instead, so the run still succeeds.
  * @throws {PushRejectedError} when the branch moved meanwhile; the next run catches up.
+ * @throws {PushDeclinedError} when the branch's rules refuse even a regular push.
  */
-export function commitAndPush({ cwd, file, message, mode }) {
+export function commitAndPush({ cwd, file, message, mode, onWarning = () => { } }) {
     git(["config", "user.name", BOT_NAME], { cwd });
     git(["config", "user.email", BOT_EMAIL], { cwd });
     // actions/checkout fetches one commit by default. With no parent in the
@@ -83,14 +97,26 @@ export function commitAndPush({ cwd, file, message, mode }) {
     }
     const branch = currentBranch(cwd);
     git(["add", "--", file], { cwd });
+    let forcePushBlocked = false;
     if (mode === CommitMode.Amend && isOwnStatsCommit({ cwd, file, message })) {
         const previous = git(["rev-parse", "HEAD"], { cwd });
         git(["commit", "--amend", "--no-edit", "--date=now"], { cwd });
-        // The lease makes the push fail instead of overwriting anything pushed meanwhile.
-        push(cwd, [`--force-with-lease=refs/heads/${branch}:${previous}`, "origin", `HEAD:refs/heads/${branch}`]);
-        return "amended";
+        try {
+            // The lease makes the push fail instead of overwriting anything pushed meanwhile.
+            push(cwd, [`--force-with-lease=refs/heads/${branch}:${previous}`, "origin", `HEAD:refs/heads/${branch}`]);
+            return "amended";
+        }
+        catch (err) {
+            if (!(err instanceof PushDeclinedError))
+                throw err;
+            // Undo the amend but keep the staged README, to commit it on top of the previous stats commit.
+            git(["reset", "--soft", previous], { cwd });
+            forcePushBlocked = true;
+        }
     }
     git(["commit", "-m", message], { cwd });
     push(cwd, ["origin", `HEAD:refs/heads/${branch}`]);
+    if (forcePushBlocked)
+        onWarning(FORCE_PUSH_BLOCKED);
     return "committed";
 }
