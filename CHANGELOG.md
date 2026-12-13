@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/): the `v1` tag always points to the
 latest 1.x release.
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+
+- In `amend` mode, a branch that does not accept force pushes (branch protection or a ruleset)
+  made every run fail. The update now goes into a new commit, with a warning.
+- A push refused by the branch's rules now fails with a clear message instead of git's raw output.
+
+### Security
+
+- Only the README is committed, even when an earlier step of the workflow staged other files.
+- The README must be a UTF-8 file inside the repository: paths and links that lead outside it,
+  and files in other encodings, are refused instead of rewritten.
+- The docs ask for a fine-grained, read-only token and explain that the action never writes
+  with it.
+
+### Added
+
+- Privacy, security and license sections in the README, and a security policy.
+
 ## [1.0.0] - 2026-12-13
 
 ### Added
@@ -23,4 +43,5 @@ latest 1.x release.
 - Local tools: `dist/cli.js` previews the card or the whole README as GitHub renders it, and
   `dist/diagnose.js` explains where every number comes from.
 
+[1.0.1]: https://github.com/Kenysdev/readme-stats-action/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Kenysdev/readme-stats-action/releases/tag/v1.0.0
