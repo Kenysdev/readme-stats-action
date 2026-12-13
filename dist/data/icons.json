@@ -1,0 +1,266 @@
+{
+    "Apex": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/apex/apex-original.svg"
+    },
+    "Arduino": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/arduino/arduino-original.svg"
+    },
+    "Assembly": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nasm/nasm-original.svg"
+    },
+    "Astro": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/astro/astro-original.svg"
+    },
+    "Ballerina": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ballerina/ballerina-original.svg"
+    },
+    "Blade": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/laravel/laravel-original.svg"
+    },
+    "C": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/c/c-original.svg"
+    },
+    "C#": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/csharp/csharp-original.svg"
+    },
+    "C++": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/cplusplus/cplusplus-original.svg"
+    },
+    "Cairo": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/cairo/cairo-original.svg"
+    },
+    "Clojure": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/clojure/clojure-original.svg"
+    },
+    "CMake": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/cmake/cmake-original.svg"
+    },
+    "CoffeeScript": {
+        "url": "https://cdn.simpleicons.org/coffeescript/8b949e",
+        "neutral": true
+    },
+    "Crystal": {
+        "url": "https://cdn.simpleicons.org/crystal/8b949e",
+        "neutral": true
+    },
+    "CSS": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/css3/css3-original.svg"
+    },
+    "Dart": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/dart/dart-original.svg"
+    },
+    "Dockerfile": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/docker/docker-original.svg"
+    },
+    "Elixir": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/elixir/elixir-original.svg"
+    },
+    "Elm": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/elm/elm-original.svg"
+    },
+    "Erlang": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/erlang/erlang-original.svg"
+    },
+    "F#": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/fsharp/fsharp-original.svg"
+    },
+    "Fortran": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/fortran/fortran-original.svg"
+    },
+    "GDScript": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/godot/godot-original.svg"
+    },
+    "Gherkin": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/cucumber/cucumber-plain.svg"
+    },
+    "Gleam": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/gleam/gleam-original.svg"
+    },
+    "Go": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/go/go-original.svg"
+    },
+    "GraphQL": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/graphql/graphql-plain.svg"
+    },
+    "Groovy": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/groovy/groovy-original.svg"
+    },
+    "Handlebars": {
+        "url": "https://cdn.simpleicons.org/handlebarsdotjs/8b949e",
+        "neutral": true
+    },
+    "Haskell": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/haskell/haskell-original.svg"
+    },
+    "Haxe": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/haxe/haxe-original.svg"
+    },
+    "HCL": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/terraform/terraform-original.svg"
+    },
+    "HTML": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/html5/html5-original.svg"
+    },
+    "Java": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/java/java-original.svg"
+    },
+    "JavaScript": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/javascript/javascript-original.svg"
+    },
+    "Julia": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/julia/julia-original.svg"
+    },
+    "Jupyter Notebook": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/jupyter/jupyter-original.svg"
+    },
+    "Kotlin": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/kotlin/kotlin-original.svg"
+    },
+    "Less": {
+        "url": "https://cdn.simpleicons.org/less/8b949e",
+        "neutral": true
+    },
+    "Lua": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/lua/lua-original.svg"
+    },
+    "Luau": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/luau/luau-original.svg"
+    },
+    "Markdown": {
+        "url": "https://cdn.simpleicons.org/markdown/8b949e",
+        "neutral": true
+    },
+    "MATLAB": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/matlab/matlab-original.svg"
+    },
+    "MDX": {
+        "url": "https://cdn.simpleicons.org/markdown/8b949e",
+        "neutral": true
+    },
+    "Nim": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nim/nim-original.svg"
+    },
+    "Nix": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nixos/nixos-original.svg"
+    },
+    "Objective-C": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/objectivec/objectivec-plain.svg"
+    },
+    "OCaml": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ocaml/ocaml-original.svg"
+    },
+    "Odin": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/odin/odin-original.svg"
+    },
+    "Perl": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/perl/perl-original.svg"
+    },
+    "PHP": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/php/php-original.svg"
+    },
+    "PLpgSQL": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/postgresql/postgresql-original.svg"
+    },
+    "PLSQL": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/oracle/oracle-original.svg"
+    },
+    "PowerShell": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/powershell/powershell-original.svg"
+    },
+    "Processing": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/processing/processing-original.svg"
+    },
+    "Prolog": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/prolog/prolog-original.svg"
+    },
+    "Pug": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/pug/pug-original.svg"
+    },
+    "PureScript": {
+        "url": "https://cdn.simpleicons.org/purescript/8b949e",
+        "neutral": true
+    },
+    "Python": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/python/python-original.svg"
+    },
+    "R": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/r/r-original.svg"
+    },
+    "Racket": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/racket/racket-original.svg"
+    },
+    "Ruby": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ruby/ruby-original.svg"
+    },
+    "Rust": {
+        "url": "https://cdn.simpleicons.org/rust/8b949e",
+        "neutral": true
+    },
+    "Sass": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/sass/sass-original.svg"
+    },
+    "Scala": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/scala/scala-original.svg"
+    },
+    "SCSS": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/sass/sass-original.svg"
+    },
+    "Shell": {
+        "url": "https://cdn.simpleicons.org/gnubash/8b949e",
+        "neutral": true
+    },
+    "Solidity": {
+        "url": "https://cdn.simpleicons.org/solidity/8b949e",
+        "neutral": true
+    },
+    "Starlark": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/bazel/bazel-original.svg"
+    },
+    "Stylus": {
+        "url": "https://cdn.simpleicons.org/stylus/8b949e",
+        "neutral": true
+    },
+    "Svelte": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/svelte/svelte-original.svg"
+    },
+    "Swift": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/swift/swift-original.svg"
+    },
+    "SystemVerilog": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/systemverilog/systemverilog-original.svg"
+    },
+    "TeX": {
+        "url": "https://cdn.simpleicons.org/latex/8b949e",
+        "neutral": true
+    },
+    "TSQL": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
+    },
+    "TypeScript": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/typescript/typescript-original.svg"
+    },
+    "V": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vlang/vlang-original.svg"
+    },
+    "Vala": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vala/vala-original.svg"
+    },
+    "Verilog": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/verilog/verilog-original.svg"
+    },
+    "Visual Basic .NET": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/visualbasic/visualbasic-original.svg"
+    },
+    "Vue": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vuejs/vuejs-original.svg"
+    },
+    "Vyper": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vyper/vyper-original.svg"
+    },
+    "WebAssembly": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/wasm/wasm-original.svg"
+    },
+    "Zig": {
+        "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/zig/zig-original.svg"
+    }
+}
