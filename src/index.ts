@@ -62,6 +62,7 @@ async function run(): Promise<Outcome> {
       file: readme.relative,
       mode: config.commitMode,
       message: config.commitMessage,
+      onWarning: core.warning,
     });
     core.info(commit === "amended" ? "Amended the previous stats commit." : "Created a new stats commit.");
     return { changed: true, commit };

@@ -4,11 +4,21 @@
  */
 
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { BOT_EMAIL, BOT_NAME, commitAndPush, GitError, git, isOwnStatsCommit, PushRejectedError } from "../src/git.js";
+import {
+  BOT_EMAIL,
+  BOT_NAME,
+  commitAndPush,
+  FORCE_PUSH_BLOCKED,
+  GitError,
+  git,
+  isOwnStatsCommit,
+  PushDeclinedError,
+  PushRejectedError,
+} from "../src/git.js";
 import { CommitMode } from "../src/types.js";
 
 const MESSAGE = "chore(readme-stats): update stats";
@@ -36,12 +46,44 @@ function setup() {
     return dir;
   };
   const log = () => git(["log", "--format=%ae|%s", "main"], { cwd: remote }).split("\n");
-  return { root, seed, fresh, log };
+  return { root, remote, seed, fresh, log };
 }
 
-function run(dir: string, content: string, mode: CommitMode = CommitMode.Amend) {
+/**
+ * Makes the remote refuse pushes the way GitHub's branch protection does:
+ * "force" refuses force pushes only, "all" refuses every push.
+ */
+function protect(remote: string, rule: "force" | "all") {
+  const hook = path.join(remote, "hooks", "pre-receive");
+  const check =
+    rule === "all"
+      ? "true"
+      : '[ "$old" != 0000000000000000000000000000000000000000 ] && ! git merge-base --is-ancestor "$old" "$new"';
+  writeFileSync(
+    hook,
+    [
+      "#!/bin/sh",
+      "while read old new ref; do",
+      `  if ${check}; then`,
+      '    echo "error: GH006: Protected branch update failed for $ref." >&2',
+      "    exit 1",
+      "  fi",
+      "done",
+      "",
+    ].join("\n"),
+  );
+  chmodSync(hook, 0o755);
+}
+
+function run(dir: string, content: string, mode: CommitMode = CommitMode.Amend, warnings: string[] = []) {
   writeFileSync(path.join(dir, "README.md"), content);
-  return commitAndPush({ cwd: dir, file: "README.md", mode, message: MESSAGE });
+  return commitAndPush({
+    cwd: dir,
+    file: "README.md",
+    mode,
+    message: MESSAGE,
+    onWarning: (message) => warnings.push(message),
+  });
 }
 
 test("amend mode keeps one stats commit on top of the history", (t) => {
@@ -66,7 +108,7 @@ test("amend mode keeps one stats commit on top of the history", (t) => {
     "human@example.com|human change",
     `${BOT_EMAIL}|${MESSAGE}`,
   ]);
-  assert.equal(git(["show", "main:README.md"], { cwd: path.join(repo.root, "remote.git") }), "v5");
+  assert.equal(git(["show", "main:README.md"], { cwd: repo.remote }), "v5");
 });
 
 test("a stats commit that touched other files is never amended", (t) => {
@@ -103,6 +145,36 @@ test("the lease stops an amend from overwriting a commit pushed meanwhile", (t) 
 
   assert.throws(() => run(stale, "v2\n"), PushRejectedError);
   assert.equal(repo.log()[0], "human@example.com|meanwhile");
+});
+
+test("when force pushes are blocked, an amend becomes a new commit with a warning", (t) => {
+  const repo = setup();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+
+  assert.equal(run(repo.fresh(), "v1\n"), "committed");
+  protect(repo.remote, "force");
+  const warnings: string[] = [];
+  assert.equal(run(repo.fresh(), "v2\n", CommitMode.Amend, warnings), "committed");
+  assert.deepEqual(warnings, [FORCE_PUSH_BLOCKED]);
+  assert.deepEqual(repo.log(), [
+    `${BOT_EMAIL}|${MESSAGE}`,
+    `${BOT_EMAIL}|${MESSAGE}`,
+    "human@example.com|second",
+    "human@example.com|first",
+  ]);
+  assert.equal(git(["show", "main:README.md"], { cwd: repo.remote }), "v2");
+});
+
+test("a push the branch's rules refuse fails with the reason", (t) => {
+  const repo = setup();
+  t.after(() => rmSync(repo.root, { recursive: true, force: true }));
+
+  protect(repo.remote, "all");
+  assert.throws(
+    () => run(repo.fresh(), "v1\n"),
+    (err: unknown) => err instanceof PushDeclinedError && /GH006/.test(err.message),
+  );
+  assert.equal(repo.log().length, 2);
 });
 
 test("a detached checkout (pull request or tag run) is refused with a clear message", (t) => {
