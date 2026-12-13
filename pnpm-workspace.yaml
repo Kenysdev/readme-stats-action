@@ -1,0 +1,5 @@
+# pnpm settings for this repository.
+#
+# Wait a day before installing a newly published version, so a compromised
+# release is usually caught and pulled before it reaches this project.
+minimumReleaseAge: 1440
