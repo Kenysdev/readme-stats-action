@@ -4,14 +4,24 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 3
     groups:
       actions:
         patterns: ["*"]
 
+  # "npm" is Dependabot's name for the whole Node ecosystem: it reads
+  # pnpm-lock.yaml and updates it with pnpm.
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 3
+    ignore:
+      # The action runs on Node 24 (action.yml), so its types stay on 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: development
