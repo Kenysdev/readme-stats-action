@@ -1,6 +1,9 @@
 /**
- * Regenerates src/data/extensions.json: file extension / file name -> language,
- * from GitHub Linguist (the library GitHub itself uses for language stats).
+ * Regenerates two files from GitHub Linguist, the library GitHub itself uses
+ * for language stats:
+ *
+ * - src/data/languages.json: every language GitHub counts, by name.
+ * - src/data/extensions.json: file extension / file name -> language.
  *
  * Only "programming" and "markup" languages are kept, like GitHub's language
  * bar (no JSON, YAML, Markdown...). Languages are reported by their Linguist
@@ -9,7 +12,7 @@
  * winner is picked among all languages, so ".md" goes to Markdown (and is then
  * left out) instead of to a rare programming language that also uses it.
  *
- * Usage: npm run extensions  (Node runs this file directly, stripping the types)
+ * Usage: npm run linguist  (Node runs this file directly, stripping the types)
  */
 import { writeFile } from "node:fs/promises";
 
@@ -68,7 +71,7 @@ const PREFERRED: Record<string, string> = {
   ".md": "Markdown",
   ".ml": "OCaml",
   ".pm": "Perl",
-  ".vim": "Vim Script",
+  ".vim": "Vim script",
   ".nu": "Nushell",
   ".frag": "GLSL",
   ".as": "ActionScript",
@@ -93,7 +96,11 @@ function parse(yaml: string): Language[] {
   const languages: Language[] = [];
   let current: Language | undefined;
   let list: string[] | undefined;
-  const unquote = (value: string) => value.trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1");
+  const unquote = (value: string) =>
+    value
+      .trim()
+      .replace(/^"(.*)"$/, "$1")
+      .replace(/^'(.*)'$/, "$1");
 
   for (const line of yaml.split(/\r?\n/)) {
     if (!line.trim() || line.startsWith("#") || line.startsWith("---")) continue;
@@ -133,8 +140,8 @@ const claim = (key: string, language: string, primary: boolean) => {
   claims.set(key, entry);
 };
 for (const language of languages) {
-  language.extensions.forEach((ext, i) => claim(ext.toLowerCase(), reported(language), i === 0));
-  language.filenames.forEach((file) => claim(file, reported(language), true));
+  for (const [i, ext] of language.extensions.entries()) claim(ext.toLowerCase(), reported(language), i === 0);
+  for (const file of language.filenames) claim(file, reported(language), true);
 }
 
 const result: Record<string, string> = {};
@@ -149,10 +156,17 @@ for (const [key, candidates] of claims) {
   // A winner GitHub does not count (SQL is "data", Markdown is "prose") drops the key.
   if (winner) {
     if (countedNames.has(winner)) result[key] = winner;
-  } else if (candidates.some((c) => countedNames.has(c.language))) ambiguous.push(`${key}: ${candidates.map((c) => c.language).join(", ")}`);
+  } else if (candidates.some((c) => countedNames.has(c.language))) {
+    ambiguous.push(`${key}: ${candidates.map((c) => c.language).join(", ")}`);
+  }
 }
 
+const names = [...countedNames].sort((a, b) => a.localeCompare(b));
+await writeFile(new URL("../src/data/languages.json", import.meta.url), `${JSON.stringify(names, null, 1)}\n`);
+
 const sorted = Object.fromEntries(Object.entries(result).sort(([a], [b]) => a.localeCompare(b)));
-await writeFile(new URL("../src/data/extensions.json", import.meta.url), JSON.stringify(sorted, null, 1) + "\n");
-console.log(`Wrote ${Object.keys(sorted).length} extensions and file names from Linguist ${LINGUIST_VERSION}.`);
+await writeFile(new URL("../src/data/extensions.json", import.meta.url), `${JSON.stringify(sorted, null, 1)}\n`);
+console.log(
+  `Linguist ${LINGUIST_VERSION}: ${names.length} languages, ${Object.keys(sorted).length} extensions and file names.`,
+);
 if (ambiguous.length) console.log(`\nLeft out, ambiguous (${ambiguous.length}):\n  ${ambiguous.join("\n  ")}`);

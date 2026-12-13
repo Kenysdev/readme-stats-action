@@ -1,9 +1,13 @@
 {
+  "Ada": {
+    "url": "https://cdn.simpleicons.org/ada/8b949e",
+    "neutral": true
+  },
   "Apex": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/apex/apex-original.svg"
   },
-  "Arduino": {
-    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/arduino/arduino-original.svg"
+  "APL": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/apl/apl-original.svg"
   },
   "Assembly": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nasm/nasm-original.svg"
@@ -11,8 +15,17 @@
   "Astro": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/astro/astro-original.svg"
   },
+  "AutoHotkey": {
+    "url": "https://cdn.simpleicons.org/autohotkey/334455"
+  },
+  "AutoIt": {
+    "url": "https://cdn.simpleicons.org/autoit/5d83ac"
+  },
   "Ballerina": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ballerina/ballerina-original.svg"
+  },
+  "Batchfile": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/windows11/windows11-original.svg"
   },
   "Blade": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/laravel/laravel-original.svg"
@@ -29,6 +42,12 @@
   "Cairo": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/cairo/cairo-original.svg"
   },
+  "Ceylon": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ceylon/ceylon-original.svg"
+  },
+  "Clarity": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/clarity/clarity-original.svg"
+  },
   "Clojure": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/clojure/clojure-original.svg"
   },
@@ -39,6 +58,13 @@
     "url": "https://cdn.simpleicons.org/coffeescript/8b949e",
     "neutral": true
   },
+  "Common Lisp": {
+    "url": "https://cdn.simpleicons.org/commonlisp/8b949e",
+    "neutral": true
+  },
+  "Common Workflow Language": {
+    "url": "https://cdn.simpleicons.org/commonworkflowlanguage/b5314c"
+  },
   "Crystal": {
     "url": "https://cdn.simpleicons.org/crystal/8b949e",
     "neutral": true
@@ -46,17 +72,32 @@
   "CSS": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/css3/css3-original.svg"
   },
+  "Cuda": {
+    "url": "https://cdn.simpleicons.org/nvidia/76b900"
+  },
+  "Cypher": {
+    "url": "https://cdn.simpleicons.org/neo4j/4581c3"
+  },
+  "D": {
+    "url": "https://cdn.simpleicons.org/d/b03931"
+  },
   "Dart": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/dart/dart-original.svg"
   },
   "Dockerfile": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/docker/docker-original.svg"
   },
+  "EJS": {
+    "url": "https://cdn.simpleicons.org/ejs/b4ca65"
+  },
   "Elixir": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/elixir/elixir-original.svg"
   },
   "Elm": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/elm/elm-original.svg"
+  },
+  "Emacs Lisp": {
+    "url": "https://cdn.simpleicons.org/gnuemacs/7f5ab6"
   },
   "Erlang": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/erlang/erlang-original.svg"
@@ -76,11 +117,11 @@
   "Gleam": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/gleam/gleam-original.svg"
   },
+  "GLSL": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/opengl/opengl-original.svg"
+  },
   "Go": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/go/go-original.svg"
-  },
-  "GraphQL": {
-    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/graphql/graphql-plain.svg"
   },
   "Groovy": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/groovy/groovy-original.svg"
@@ -101,11 +142,17 @@
   "HTML": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/html5/html5-original.svg"
   },
+  "Idris": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/idris/idris-original.svg"
+  },
   "Java": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/java/java-original.svg"
   },
   "JavaScript": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/javascript/javascript-original.svg"
+  },
+  "Jinja": {
+    "url": "https://cdn.simpleicons.org/jinja/7e0c1b"
   },
   "Julia": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/julia/julia-original.svg"
@@ -113,12 +160,25 @@
   "Jupyter Notebook": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/jupyter/jupyter-original.svg"
   },
+  "Just": {
+    "url": "https://cdn.simpleicons.org/just/8b949e",
+    "neutral": true
+  },
   "Kotlin": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/kotlin/kotlin-original.svg"
+  },
+  "LabVIEW": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/labview/labview-original.svg"
   },
   "Less": {
     "url": "https://cdn.simpleicons.org/less/8b949e",
     "neutral": true
+  },
+  "Liquid": {
+    "url": "https://cdn.simpleicons.org/shopify/7ab55c"
+  },
+  "LLVM": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/llvm/llvm-original.svg"
   },
   "Lua": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/lua/lua-original.svg"
@@ -126,22 +186,39 @@
   "Luau": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/luau/luau-original.svg"
   },
-  "Markdown": {
-    "url": "https://cdn.simpleicons.org/markdown/8b949e",
-    "neutral": true
+  "Makefile": {
+    "url": "https://cdn.simpleicons.org/gnu/a42e2b"
+  },
+  "Marko": {
+    "url": "https://cdn.simpleicons.org/marko/cc0067"
   },
   "MATLAB": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/matlab/matlab-original.svg"
   },
   "MDX": {
-    "url": "https://cdn.simpleicons.org/markdown/8b949e",
+    "url": "https://cdn.simpleicons.org/mdx/8b949e",
     "neutral": true
+  },
+  "Mermaid": {
+    "url": "https://cdn.simpleicons.org/mermaid/ff3670"
+  },
+  "Nextflow": {
+    "url": "https://cdn.simpleicons.org/nextflow/0dc09d"
   },
   "Nim": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nim/nim-original.svg"
   },
   "Nix": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/nixos/nixos-original.svg"
+  },
+  "NSIS": {
+    "url": "https://cdn.simpleicons.org/nsis/01b0f0"
+  },
+  "Nunjucks": {
+    "url": "https://cdn.simpleicons.org/nunjucks/1c4913"
+  },
+  "Nushell": {
+    "url": "https://cdn.simpleicons.org/nushell/4e9a06"
   },
   "Objective-C": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/objectivec/objectivec-plain.svg"
@@ -151,6 +228,13 @@
   },
   "Odin": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/odin/odin-original.svg"
+  },
+  "OpenSCAD": {
+    "url": "https://cdn.simpleicons.org/openscad/8b949e",
+    "neutral": true
+  },
+  "Pascal": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/delphi/delphi-original.svg"
   },
   "Perl": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/perl/perl-original.svg"
@@ -176,6 +260,9 @@
   "Pug": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/pug/pug-original.svg"
   },
+  "Puppet": {
+    "url": "https://cdn.simpleicons.org/puppet/ffae1a"
+  },
   "PureScript": {
     "url": "https://cdn.simpleicons.org/purescript/8b949e",
     "neutral": true
@@ -183,11 +270,33 @@
   "Python": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/python/python-original.svg"
   },
+  "QML": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/qt/qt-original.svg"
+  },
   "R": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/r/r-original.svg"
   },
   "Racket": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/racket/racket-original.svg"
+  },
+  "Reason": {
+    "url": "https://cdn.simpleicons.org/reason/dd4b39"
+  },
+  "Red": {
+    "url": "https://cdn.simpleicons.org/red/b32629"
+  },
+  "Ren'Py": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/renpy/renpy-original.svg"
+  },
+  "ReScript": {
+    "url": "https://cdn.simpleicons.org/rescript/e6484f"
+  },
+  "REXX": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/rexx/rexx-original.svg"
+  },
+  "RobotFramework": {
+    "url": "https://cdn.simpleicons.org/robotframework/8b949e",
+    "neutral": true
   },
   "Ruby": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/ruby/ruby-original.svg"
@@ -202,12 +311,17 @@
   "Scala": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/scala/scala-original.svg"
   },
+  "Scilab": {
+    "url": "https://cdn.simpleicons.org/scilab/cd1925"
+  },
   "SCSS": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/sass/sass-original.svg"
   },
   "Shell": {
-    "url": "https://cdn.simpleicons.org/gnubash/8b949e",
-    "neutral": true
+    "url": "https://cdn.simpleicons.org/gnubash/4eaa25"
+  },
+  "Slint": {
+    "url": "https://cdn.simpleicons.org/slint/2379f4"
   },
   "Solidity": {
     "url": "https://cdn.simpleicons.org/solidity/8b949e",
@@ -230,14 +344,20 @@
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/systemverilog/systemverilog-original.svg"
   },
   "TeX": {
-    "url": "https://cdn.simpleicons.org/latex/8b949e",
-    "neutral": true
+    "url": "https://cdn.simpleicons.org/latex/008080"
   },
   "TSQL": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/microsoftsqlserver/microsoftsqlserver-original.svg"
   },
+  "Twig": {
+    "url": "https://cdn.simpleicons.org/symfony/8b949e",
+    "neutral": true
+  },
   "TypeScript": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/typescript/typescript-original.svg"
+  },
+  "Typst": {
+    "url": "https://cdn.simpleicons.org/typst/239dad"
   },
   "V": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vlang/vlang-original.svg"
@@ -247,6 +367,9 @@
   },
   "Verilog": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/verilog/verilog-original.svg"
+  },
+  "Vim script": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/vim/vim-original.svg"
   },
   "Visual Basic .NET": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/visualbasic/visualbasic-original.svg"
@@ -259,6 +382,9 @@
   },
   "WebAssembly": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/wasm/wasm-original.svg"
+  },
+  "Wolfram Language": {
+    "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/wolfram/wolfram-original.svg"
   },
   "Zig": {
     "url": "https://cdn.jsdelivr.net/gh/devicons/devicon@2.18.0/icons/zig/zig-original.svg"
