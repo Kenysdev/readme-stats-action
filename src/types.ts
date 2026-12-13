@@ -1,4 +1,5 @@
-/** Shapes of the GitHub data the action works with. */
+/** Shapes of the GitHub data the action works with, and its options. */
+import type { Locale } from "./i18n.js";
 
 export interface LanguageEdge {
   size: number;
@@ -34,10 +35,18 @@ export interface RepositoryContribution {
   repository: { nameWithOwner: string };
 }
 
-/** One of the user's pull requests, with the files it changed. */
-export interface PullRequestFiles {
-  repository: { nameWithOwner: string; isFork: boolean; owner: { login: string } };
+export interface PullRequestCommit {
+  oid: string;
+  /** Logins (lower case) of the commit's authors and co-authors that GitHub could match to users. */
+  authors: string[];
+  isMerge: boolean;
+}
+
+/** One of the user's pull requests: where it went, the files it changed and its commits. */
+export interface PullRequestWork {
+  repository: { nameWithOwner: string; isFork: boolean; owner: string };
   files: { path: string; additions: number }[];
+  commits: PullRequestCommit[];
 }
 
 export interface YearContributions {
@@ -74,7 +83,7 @@ export type Category = (typeof CATEGORIES)[number];
 export interface LanguageShare {
   name: string;
   color: string | null;
-  /** Bytes of code (pull request lines are converted to bytes). */
+  /** Bytes of code (lines from pull requests are converted to bytes). */
   weight: number;
   /** Share of all languages, 0–100. */
   percent: number;
@@ -119,7 +128,7 @@ export interface StatsOptions {
 }
 
 export interface RenderOptions {
-  locale: string;
+  locale: Locale;
   title: string;
   show: StatKey[];
   showLanguages: boolean;
