@@ -3,6 +3,3 @@ node_modules/
 preview.md
 preview.html
 *.log
-
-# Local notes for Claude Code, not shared
-CLAUDE.md
