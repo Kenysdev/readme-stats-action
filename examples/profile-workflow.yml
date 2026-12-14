@@ -4,7 +4,10 @@ name: README stats
 on:
   schedule:
     - cron: "17 6 * * *" # every day at 06:17 UTC
-  workflow_dispatch:
+  workflow_dispatch: # adds a "Run workflow" button
+  push: # updates the card as soon as you change this file
+    branches: [main]
+    paths: [.github/workflows/readme-stats.yml]
 
 permissions:
   contents: write

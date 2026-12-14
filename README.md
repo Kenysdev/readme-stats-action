@@ -59,6 +59,9 @@ on:
   schedule:
     - cron: "17 6 * * *" # every day at 06:17 UTC
   workflow_dispatch: # adds a "Run workflow" button
+  push: # updates the card as soon as you change this file
+    branches: [main]
+    paths: [.github/workflows/readme-stats.yml]
 
 permissions:
   contents: write
@@ -80,7 +83,7 @@ jobs:
           token: ${{ secrets.README_STATS_TOKEN || github.token }}
 ```
 
-**That's it.** Run it once from _Actions → README stats → Run workflow_ to see the card right away; after that it updates every day on its own.
+**That's it.** Run it once from _Actions → README stats → Run workflow_ to see the card right away; after that it updates every day on its own, and right away whenever you change this file.
 
 ## Customize
 
