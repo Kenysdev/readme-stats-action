@@ -5,6 +5,12 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/): the `v1` tag always points to the
 latest 1.x release.
 
+## [Unreleased]
+
+### Changed
+
+- New Marketplace icon: a card layout on purple.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

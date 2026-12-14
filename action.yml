@@ -3,8 +3,8 @@ description: "Writes your GitHub stats and languages, grouped by category with i
 author: "Kenysdev"
 
 branding:
-  icon: "bar-chart-2"
-  color: "blue"
+  icon: "layout"
+  color: "purple"
 
 inputs:
   token:
