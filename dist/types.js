@@ -27,3 +27,11 @@ export var CommitMode;
     CommitMode["New"] = "new";
     CommitMode["None"] = "none";
 })(CommitMode || (CommitMode = {}));
+/** What the full length of a language bar stands for. */
+export var BarScale;
+(function (BarScale) {
+    /** The longest bar is the most-used language and the others scale to it, with no track. */
+    BarScale["Largest"] = "largest";
+    /** Each bar is its share of 100% of the code, drawn on a grey track. */
+    BarScale["Total"] = "total";
+})(BarScale || (BarScale = {}));

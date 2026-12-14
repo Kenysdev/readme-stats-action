@@ -3,7 +3,7 @@ import { getBooleanInput, getInput, getIntegerInput, getListInput, getNumberInpu
 import { LOCALES } from "./i18n.js";
 import { parseCategoryOverrides } from "./languages.js";
 import { DEFAULT_RENDER_OPTIONS } from "./render.js";
-import { CATEGORIES, CommitMode, LanguageSource, STAT_KEYS } from "./types.js";
+import { BarScale, CATEGORIES, CommitMode, LanguageSource, STAT_KEYS } from "./types.js";
 function oneOf(name, value, allowed) {
     if (!allowed.includes(value)) {
         throw new Error(`Input "${name}" must be one of ${allowed.join(", ")}, got "${value}"`);
@@ -61,6 +61,7 @@ export function readConfig() {
             maxPerCategory: getIntegerInput("max_languages_per_category", defaults.maxPerCategory, { min: 1, max: 50 }),
             minPercent: getNumberInput("min_language_percent", defaults.minPercent, { min: 0, max: 100 }),
             barWidth: getIntegerInput("bar_width", defaults.barWidth, { min: 0, max: 40 }),
+            barScale: oneOf("bar_scale", getInput("bar_scale", { fallback: defaults.barScale }).toLowerCase(), Object.values(BarScale)),
             icons: getBooleanInput("icons", defaults.icons),
             iconSize: getIntegerInput("icon_size", defaults.iconSize, { min: 8, max: 64 }),
             align: oneOf("align", getInput("align", { fallback: defaults.align }).toLowerCase(), ["center", "left"]),

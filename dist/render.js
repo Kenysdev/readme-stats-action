@@ -6,6 +6,7 @@
 import { escapeHtml } from "./html.js";
 import { strings } from "./i18n.js";
 import { iconOf } from "./languages.js";
+import { BarScale, } from "./types.js";
 export const ACTION_URL = "https://github.com/Kenysdev/readme-stats-action";
 /** Marks the footer line, so a run can tell whether anything but the date changed. */
 export const FOOTER_MARK = "<!-- readme-stats:updated -->";
@@ -17,7 +18,8 @@ export const DEFAULT_RENDER_OPTIONS = {
     hideCategories: [],
     maxPerCategory: 8,
     minPercent: 0.5,
-    barWidth: 12,
+    barWidth: 20,
+    barScale: BarScale.Largest,
     icons: true,
     iconSize: 16,
     align: "center",
@@ -51,14 +53,34 @@ class Formatter {
     /** `value` goes from 0 to 100. Shares that would round to 0.0 show as "<0.1%". */
     percent = (value) => value > 0 && value < 0.05 ? `<${this.#percent.format(0.001)}` : this.#percent.format(value / 100);
 }
-/** A bar of `width` characters, scaled to the largest language; a non-zero share always gets one block. */
-export function bar(percent, maxPercent, width) {
-    if (width <= 0)
+/**
+ * The filled part of a language bar: `width` characters stand for `scale` (the
+ * largest share, or 100), in half-character steps. Only "█" and "▌" are used:
+ * every common monospace font has them, while the finer eighth blocks are
+ * missing from Consolas (GitHub's code font on Windows). A non-zero share
+ * always shows at least a half block.
+ */
+export function bar(percent, scale, width) {
+    if (width <= 0 || scale <= 0)
         return "";
-    const filled = maxPercent > 0 ? Math.max(percent > 0 ? 1 : 0, Math.round((percent / maxPercent) * width)) : 0;
-    // The empty part is non-breaking spaces: the code span's own background
-    // draws the track, which looks cleaner than a shaded character.
-    return "█".repeat(filled) + " ".repeat(width - filled);
+    const halves = Math.min(width * 2, Math.max(percent > 0 ? 1 : 0, Math.round((percent / scale) * width * 2)));
+    return "█".repeat(Math.floor(halves / 2)) + (halves % 2 === 1 ? "▌" : "");
+}
+/**
+ * A language bar as HTML. Scaled to the largest language, it goes in <samp>,
+ * which has the monospace font of <code> without its grey background: a track
+ * would make the longest bar read as 100%. As a share of the total, the track
+ * is the point, so it goes in <code>, padded to `width` with non-breaking
+ * spaces that the grey background turns into the track.
+ */
+function barHtml(percent, maxPercent, options) {
+    if (options.barWidth <= 0)
+        return "";
+    if (options.barScale === BarScale.Total) {
+        const filled = bar(percent, 100, options.barWidth);
+        return `<code>${filled}${"\u00a0".repeat(options.barWidth - filled.length)}</code>`;
+    }
+    return `<samp>${bar(percent, maxPercent, options.barWidth)}</samp>`;
 }
 function statRows(totals, show, texts, format) {
     const rows = [];
@@ -91,7 +113,7 @@ function languageRows(groups, texts, options, format) {
         rows.push(row(cell("td", SPAN.name + SPAN.bar, category), cell("td", SPAN.percent, `<b>${format.percent(group.percent)}</b>`, "right")));
         const count = shownCount(group, options);
         for (const item of group.items.slice(0, count)) {
-            const barCode = options.barWidth > 0 ? `<code>${bar(item.percent, maxPercent, options.barWidth)}</code>` : "";
+            const barCode = barHtml(item.percent, maxPercent, options);
             rows.push(row(cell("td", SPAN.name, `${INDENT}${languageLabel(item, options)}`), cell("td", SPAN.bar, barCode), cell("td", SPAN.percent, format.percent(item.percent), "right")));
         }
         // Languages past the limit, or too small to matter, fold into one row.
