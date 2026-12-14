@@ -9,6 +9,8 @@ latest 1.x release.
 
 ### Changed
 
+- The workflow in the quick start also runs when you edit it, so a change to the options shows
+  on the card right away instead of at the next scheduled run.
 - New Marketplace icon: a card layout on purple.
 
 ## [1.1.0] - 2026-12-13
