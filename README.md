@@ -130,7 +130,8 @@ To change something, add its option under `with:` in your workflow. For example,
 | `include_archived` | `true` | Count the code in your archived repositories. |
 | `icons` | `true` | Show an icon next to each language. |
 | `icon_size` | `16` | Icon size in pixels. |
-| `bar_width` | `12` | Bar length in characters; `0` hides the bars. |
+| `bar_width` | `20` | Bar length in characters: the longest bar, or the whole track with `bar_scale: total`. `0` hides the bars. |
+| `bar_scale` | `largest` | `largest`: the longest bar is your most-used language and the others scale to it. `total`: each bar is its share of 100% of your code, on a grey track. |
 
 </details>
 
@@ -214,7 +215,7 @@ The numbers follow [GitHub's own contribution rules](https://docs.github.com/en/
 - **Contributions** is the total of your contribution graph: commits, pull requests, issues, reviews and repositories created. Some other cards call this number "commits".
 - **Pull requests** and **issues** are those the token can see: a fine-grained token only sees private repositories of the account it was created for.
 - **Contributed to** counts every repository (`owner/name`) where you committed, opened a pull request or an issue, or reviewed.
-- **Languages** are the bytes of your repositories (as GitHub's language bar measures them), plus the lines added in your open or merged pull requests to other people's repositories, by each file's language (at about 40 bytes a line). A pull request only counts the share of its commits that are yours, a commit that travels through several pull requests (your fork, then upstream) counts once, and merge commits are left out. Files GitHub does not count (Markdown, JSON, lock files, dependencies, build output, docs) are left out too. Commits pushed straight to someone else's repository without a pull request are not included, because GitHub's API does not list their files cheaply.
+- **Languages** are the bytes of your repositories (as GitHub's language bar measures them), plus the lines added in your open or merged pull requests to other people's repositories, by each file's language (at about 40 bytes a line). A pull request only counts the share of its commits that are yours, a commit that travels through several pull requests (your fork, then upstream) counts once, and merge commits are left out. Files GitHub does not count (Markdown, JSON, lock files, dependencies, build output, docs) are left out too. Commits pushed straight to someone else's repository without a pull request are not included, because GitHub's API does not list their files cheaply. The bars and percentages show how much code you wrote in each language, not how well you know it.
 
 To compare with other cards, the [preview tools](#preview-before-publishing-optional) include `node dist/diagnose.js <user>`, which shows all of this per year, where your pull requests went and the languages they add.
 

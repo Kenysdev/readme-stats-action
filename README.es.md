@@ -131,7 +131,8 @@ Para cambiar algo, agrega su opción debajo de `with:` en tu workflow. Por ejemp
 | `include_archived` | `true` | Cuenta el código de tus repositorios archivados. |
 | `icons` | `true` | Muestra un ícono junto a cada lenguaje. |
 | `icon_size` | `16` | Tamaño de los íconos en píxeles. |
-| `bar_width` | `12` | Largo de las barras en caracteres; `0` las oculta. |
+| `bar_width` | `20` | Largo de las barras en caracteres: la más larga, o el riel completo con `bar_scale: total`. `0` oculta las barras. |
+| `bar_scale` | `largest` | `largest`: la barra más larga es tu lenguaje más usado y las demás se escalan a ella. `total`: cada barra es su parte del 100% de tu código, sobre un riel gris. |
 
 </details>
 
@@ -215,7 +216,7 @@ Los números siguen [las reglas de contribuciones de GitHub](https://docs.github
 - **Contribuciones:** el total de tu gráfico de contribuciones: commits, pull requests, issues, revisiones y repositorios creados. Otras tarjetas llaman "commits" a este número.
 - **Pull requests e issues:** los que el token puede ver; un token fine-grained solo ve los repositorios privados de la cuenta para la que se creó.
 - **Contribuí a:** cada repositorio (`dueño/nombre`) donde hiciste commits, abriste una pull request o un issue, o hiciste una revisión.
-- **Lenguajes:** los bytes de tus repositorios (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus pull requests abiertas o integradas en repositorios ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una pull request solo cuenta la parte de sus commits que es tuya, un commit que pasa por varias pull requests (tu fork y luego el original) cuenta una sola vez, y los commits de merge no cuentan. Tampoco cuenta lo que GitHub excluye (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen los commits subidos directo a repositorios ajenos sin pull request, porque la API de GitHub no da sus archivos de forma eficiente.
+- **Lenguajes:** los bytes de tus repositorios (como los mide la barra de lenguajes de GitHub), más las líneas agregadas en tus pull requests abiertas o integradas en repositorios ajenos, según el lenguaje de cada archivo (unos 40 bytes por línea). Una pull request solo cuenta la parte de sus commits que es tuya, un commit que pasa por varias pull requests (tu fork y luego el original) cuenta una sola vez, y los commits de merge no cuentan. Tampoco cuenta lo que GitHub excluye (Markdown, JSON, archivos lock, dependencias, carpetas de build y de documentación). No se incluyen los commits subidos directo a repositorios ajenos sin pull request, porque la API de GitHub no da sus archivos de forma eficiente. Las barras y los porcentajes muestran cuánto código escribiste en cada lenguaje, no qué tan bien lo conoces.
 
 Para comparar con otras tarjetas, las [herramientas de vista previa](#vista-previa-antes-de-publicar-opcional) incluyen `node dist/diagnose.js <usuario>`, que muestra todo esto año por año, a dónde fueron tus pull requests y qué lenguajes aportan.
 
