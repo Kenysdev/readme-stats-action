@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { END, MarkerError, START, updateReadme } from "../src/readme.js";
 import { bar, FOOTER_MARK, render, renderCard } from "../src/render.js";
 import { computeStats } from "../src/stats.js";
-import { LanguageSource } from "../src/types.js";
+import { BarScale, LanguageSource } from "../src/types.js";
 import { contributions, profile, pullRequests } from "./fixtures.js";
 
 // Byte-based languages give every category, which these tests need.
@@ -11,11 +11,17 @@ const stats = computeStats(profile, contributions, pullRequests, { languagesFrom
 const day1 = new Date("2026-12-12T12:00:00Z");
 const day2 = new Date("2026-12-13T12:00:00Z");
 
-test("bars scale to the largest language and never hide a non-zero one", () => {
-  assert.equal(bar(50, 50, 10), "██████████");
-  assert.equal(bar(25, 50, 10), "█████\u00a0\u00a0\u00a0\u00a0\u00a0");
-  assert.equal(bar(0.01, 50, 10), `█${"\u00a0".repeat(9)}`);
-  assert.equal(bar(10, 50, 0), "");
+test("bars scale to the largest language, in half blocks, and never hide a non-zero share", () => {
+  assert.equal(bar(34, 34, 20), "█".repeat(20));
+  assert.equal(bar(17, 34, 20), "█".repeat(10));
+  assert.equal(bar(29.8, 34, 20), `${"█".repeat(17)}▌`); // 35.06 half blocks round to 35
+  assert.equal(bar(7.2, 24, 20), "█".repeat(6));
+  assert.equal(bar(4.6, 24, 20), "█".repeat(4)); // 7.67 half blocks round to 8
+  assert.equal(bar(1.8, 24, 20), "█▌");
+  assert.equal(bar(0.01, 34, 20), "▌");
+  assert.equal(bar(0, 34, 20), "");
+  assert.equal(bar(10, 34, 0), "");
+  assert.equal(bar(0, 0, 20), "");
 });
 
 test("card shows stats, categories and the footer in Spanish", () => {
@@ -50,13 +56,27 @@ test("languages beyond the limit go into a collapsed list", () => {
   assert.match(card, /<td colspan="12" nowrap><details><summary>\+ 2 more<\/summary>.*Rust.*<\/details><\/td>/);
 });
 
+test("by default bars scale to the largest language, without a track", () => {
+  const card = renderCard(stats, {});
+  assert.match(card, /TypeScript<\/td><td colspan="5" nowrap><samp>█{20}<\/samp>/);
+  assert.doesNotMatch(card, /<code>/, "no grey track");
+});
+
+test("bar_scale total draws each bar as its share of 100%, on a track", () => {
+  const card = renderCard(stats, { barScale: BarScale.Total });
+  // TypeScript is 42.4 %: 16.96 half blocks round to 17, on a 20-character track.
+  assert.match(card, /TypeScript<\/td><td colspan="5" nowrap><code>█{8}▌\u00a0{11}<\/code>/);
+  assert.doesNotMatch(card, /<samp>/);
+  for (const [, track] of card.matchAll(/<code>([^<]*)<\/code>/g)) assert.equal(track?.length, 20);
+});
+
 test("tiny languages fold, but a category always shows its first one", () => {
   // Shares: TypeScript 42.4, Python 18.2, Rust 2.4, TeX 0.6...
   const card = renderCard(stats, { minPercent: 3 });
   assert.match(card, /<details><summary>\+ 1 more<\/summary>[^\n]*Rust/);
   assert.match(
     card,
-    /TeX<\/td><td colspan="5" nowrap><code>/,
+    /TeX<\/td><td colspan="5" nowrap><samp>▌<\/samp>/,
     "TeX is under 3 % but it is the only language of its category",
   );
   assert.doesNotMatch(renderCard(stats, {}), /<details>/, "the defaults show this small profile whole");

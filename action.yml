@@ -78,9 +78,13 @@ inputs:
     required: false
     default: "16"
   bar_width:
-    description: "Characters in each language bar; 0 hides the bars."
+    description: "Bar length in characters: the longest bar, or the whole track with bar_scale total. 0 hides the bars."
     required: false
-    default: "12"
+    default: "20"
+  bar_scale:
+    description: "What a full bar stands for. largest: the longest bar is your most-used language and the others scale to it. total: each bar is its share of 100% of your code, on a grey track."
+    required: false
+    default: "largest"
   align:
     description: "Card position: center or left."
     required: false

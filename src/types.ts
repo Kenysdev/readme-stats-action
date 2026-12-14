@@ -117,6 +117,14 @@ export enum CommitMode {
   None = "none",
 }
 
+/** What the full length of a language bar stands for. */
+export enum BarScale {
+  /** The longest bar is the most-used language and the others scale to it, with no track. */
+  Largest = "largest",
+  /** Each bar is its share of 100% of the code, drawn on a grey track. */
+  Total = "total",
+}
+
 export interface StatsOptions {
   countPrivate: boolean;
   includeForks: boolean;
@@ -137,6 +145,7 @@ export interface RenderOptions {
   /** Languages under this share (0–100) fold into "+ N more", except a category's first. */
   minPercent: number;
   barWidth: number;
+  barScale: BarScale;
   icons: boolean;
   iconSize: number;
   align: "center" | "left";

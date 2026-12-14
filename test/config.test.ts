@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { readConfig } from "../src/config.js";
 import { DEFAULT_RENDER_OPTIONS } from "../src/render.js";
-import { CommitMode, LanguageSource } from "../src/types.js";
+import { BarScale, CommitMode, LanguageSource } from "../src/types.js";
 import { noInputs, withEnv } from "./env.js";
 
 const config = (inputs: Record<string, string> = {}) =>
@@ -48,6 +48,7 @@ test("inputs are read case-insensitively and without repeats", () => {
   assert.deepEqual(render.hideCategories, ["docs"]);
   assert.equal(render.locale, "es");
   assert.deepEqual(config({ show_stats: "none" }).render.show, []);
+  assert.equal(config({ bar_scale: "TOTAL" }).render.barScale, BarScale.Total);
 });
 
 test("mistakes are reported before any API call", () => {
@@ -55,6 +56,7 @@ test("mistakes are reported before any API call", () => {
   assert.throws(() => config({ commit_mode: "squash" }), /commit_mode.*amend, new, none/);
   assert.throws(() => config({ timezone: "Mars/Olympus" }), /unknown time zone "Mars\/Olympus"/);
   assert.throws(() => config({ bar_width: "7.5" }), /bar_width.*whole number/);
+  assert.throws(() => config({ bar_scale: "log" }), /bar_scale.*largest, total/);
   assert.throws(() => config({ max_languages_per_category: "0" }), /between 1 and 50/);
   assert.throws(() => config({ icons: "maybe" }), /icons.*true or false/);
   assert.throws(() => withEnv({ ...noInputs() }, readConfig), /token/);
