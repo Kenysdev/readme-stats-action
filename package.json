@@ -1,6 +1,6 @@
 {
   "name": "readme-stats-action",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "GitHub Action that writes your stats and languages, grouped by category with icons, as a text card in your profile README.",
   "type": "module",
   "private": true,

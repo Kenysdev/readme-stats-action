@@ -5,6 +5,24 @@ All notable changes to this project are documented here. The format follows
 [Semantic Versioning](https://semver.org/): the `v1` tag always points to the
 latest 1.x release.
 
+## [1.1.0] - 2026-12-13
+
+### Added
+
+- `bar_scale: total` draws each language bar as its share of 100% of your code, on a grey
+  track. The default, `largest`, scales the bars to your most-used language.
+
+### Changed
+
+- `bar_width` defaults to 20 characters instead of 12, and bars grow in half-character steps,
+  so languages with different shares no longer look the same. The card keeps its width.
+
+### Fixed
+
+- By default, language bars no longer sit on a grey track. With the track, the longest bar
+  looked like 100% even when its language was only part of your code. Bars now compare the
+  languages with each other, and the percentage beside each one gives its share.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed
@@ -43,5 +61,6 @@ latest 1.x release.
 - Local tools: `dist/cli.js` previews the card or the whole README as GitHub renders it, and
   `dist/diagnose.js` explains where every number comes from.
 
+[1.1.0]: https://github.com/Kenysdev/readme-stats-action/releases/tag/v1.1.0
 [1.0.1]: https://github.com/Kenysdev/readme-stats-action/releases/tag/v1.0.1
 [1.0.0]: https://github.com/Kenysdev/readme-stats-action/releases/tag/v1.0.0
